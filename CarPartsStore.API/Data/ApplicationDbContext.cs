@@ -18,6 +18,7 @@ namespace CarPartsStore.API.Data
         public DbSet<ProductReview> ProductReviews { get; set; }
         public DbSet<Slide> Slides { get; set; }
         public DbSet<Story> Stories { get; set; }
+        public DbSet<CallRequest> CallRequests { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -99,7 +100,9 @@ namespace CarPartsStore.API.Data
             
             modelBuilder.Entity<Story>()
                 .Property(s => s.ExpiresAt)
-                .HasDefaultValueSql("CURRENT_TIMESTAMP + INTERVAL '24 hours'");
+                .HasDefaultValueSql(Database.IsSqlite()
+                    ? "datetime('now', '+24 hours')"
+                    : "CURRENT_TIMESTAMP + INTERVAL '24 hours'");
             
             modelBuilder.Entity<Story>()
                 .HasOne(s => s.CreatedByUser)

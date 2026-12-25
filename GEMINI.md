@@ -28,3 +28,8 @@
 - **Controller Payload Compatibility:** `ProductsController` (and other controllers) must support both `application/json` (sent by frontend admin forms) and `multipart/form-data` (sent with file uploads) to prevent resetting boolean flags like `isActive` or `isFeatured`.
 - **Scroll Position on Route Change:** All SPA page navigations must reset the window scroll to top (`window.scrollTo(0, 0)`) via the `<ScrollToTop />` component.
 - **Call Requests & Inquiries:** The `/api/contact/call-request` endpoint must always be deployed and functional to receive customer phone numbers and quote inquiries without throwing errors.
+
+## 5. GitHub Commit & Push Rule (MANDATORY AFTER EVERY CHANGE)
+- **Always Ask Before Finishing:** At the end of EVERY set of changes made to this project (`CarPartsStore`), you MUST explicitly ask the user whether they want the changes committed and pushed to the GitHub repository (`https://github.com/amirrowll/CarPartsStore`, branch `main`).
+- **Commit & Push on Confirmation:** When the user confirms, verify `git status` (ensuring no secrets, passwords, `.env`, or `appsettings.Production.json` are staged and all text files are valid UTF-8 without BOM), stage the changes, create a clear descriptive commit (`git commit`), and push (`git push origin main`).
+- **See Also:** [GITHUB_WORKFLOW.md](./GITHUB_WORKFLOW.md).

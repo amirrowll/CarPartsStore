@@ -13,13 +13,16 @@ import {
   Layers, 
   Wrench, 
   ShieldAlert, 
-  Zap,
+  ShieldCheck,
+  BookOpen,
+  ChevronLeft,
   Filter,
   X
 } from 'lucide-react';
 import CallRequestModal from '../components/CallRequestModal';
 import SEO from '../components/SEO';
-import { SEO_CONFIG } from '../utils/seoConfig';
+import { SEO_CONFIG, SITE_URL, generateBreadcrumbData, generateFAQData } from '../utils/seoConfig';
+import { BRAND_SEO_GUIDES } from '../data/articlesData';
 
 const IRANKHODRO_MODELS = [
   'همه مدل‌ها',
@@ -103,7 +106,7 @@ const IranKhodroPartsPage: React.FC = () => {
         if (!matches) return false;
       }
 
-      // 2. Category Tab Filter (خارجات / پیچ و مهره / آرم / سوکت)
+      // 2. Category Tab Filter (خارجات / پیچ و مهره / آرم و علائم)
       if (selectedCategory !== 'all') {
         const catName = (p.categoryName || '').toLowerCase();
 
@@ -141,13 +144,23 @@ const IranKhodroPartsPage: React.FC = () => {
     setSearchQuery('');
   };
 
+  const brandGuide = BRAND_SEO_GUIDES.irankhodro;
+
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100 pb-20" dir="rtl">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-slate-900 text-slate-100 pb-20" dir="rtl">
       <SEO 
         title={SEO_CONFIG.irankhodroParts.title}
         description={SEO_CONFIG.irankhodroParts.description}
         keywords={SEO_CONFIG.irankhodroParts.keywords}
-        structuredData={SEO_CONFIG.irankhodroParts.structuredData()}
+        canonicalPath="/irankhodro-parts"
+        structuredData={[
+          SEO_CONFIG.irankhodroParts.structuredData(products),
+          generateBreadcrumbData([
+            { name: 'صفحه اصلی', url: `${SITE_URL}/` },
+            { name: 'لوازم و خارجات ایران‌خودرو', url: `${SITE_URL}/irankhodro-parts` },
+          ]),
+          generateFAQData(brandGuide.faqs),
+        ]}
       />
       
       {/* Top Breadcrumb & Header */}
@@ -244,14 +257,14 @@ const IranKhodroPartsPage: React.FC = () => {
               </div>
 
               {/* Row 2: Model Filter Tabs + Instant Search */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-2 border-t border-slate-800/60">
-                <div className="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 scrollbar-none">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-2 border-t border-slate-800/60 min-w-0">
+                <div className="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 scrollbar-none min-w-0 max-w-full">
                   <span className="text-xs font-bold text-slate-400 ml-1 whitespace-nowrap">مدل خودرو:</span>
                   {IRANKHODRO_MODELS.map((model) => (
                     <button
                       key={model}
                       onClick={() => setSelectedModel(model)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
                         selectedModel === model
                           ? 'bg-blue-500 text-white shadow-md'
                           : 'bg-slate-950 text-slate-400 hover:bg-slate-800 hover:text-white border border-slate-800'
@@ -263,7 +276,7 @@ const IranKhodroPartsPage: React.FC = () => {
                 </div>
 
                 {/* Instant Search */}
-                <div className="relative min-w-[240px]">
+                <div className="relative w-full sm:w-auto sm:min-w-[240px] min-w-0">
                   <input
                     type="text"
                     value={searchQuery}
@@ -447,6 +460,59 @@ const IranKhodroPartsPage: React.FC = () => {
             })}
           </div>
         )}
+
+        {/* Brand Technical SEO Guide & FAQ */}
+        <section className="mt-14 rounded-2xl bg-slate-950/90 border border-slate-800 p-6 md:p-8 space-y-6">
+          <div>
+            <h2 className="text-lg md:text-xl font-black text-white mb-2">{brandGuide.heading}</h2>
+            <p className="text-xs md:text-sm text-slate-300 leading-relaxed text-justify">
+              {brandGuide.intro}
+            </p>
+            <p className="text-xs text-blue-300/90 mt-3 bg-blue-950/30 border border-blue-900/50 rounded-xl p-3 leading-relaxed">
+              {brandGuide.popularModelsSummary}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {brandGuide.highlights.map((hl, i) => (
+              <div key={i} className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-200 leading-relaxed flex items-start gap-2">
+                <ShieldCheck className="h-4 w-4 text-blue-400 shrink-0 mt-0.5" />
+                <span>{hl}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="pt-4 border-t border-slate-800 space-y-3">
+            <h3 className="text-sm md:text-base font-bold text-blue-400">سوالات متداول خرید عمده قطعات ایران‌خودرو:</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {brandGuide.faqs.map((faq, i) => (
+                <div key={i} className="p-4 rounded-xl bg-slate-900/70 border border-slate-800">
+                  <h4 className="font-bold text-xs md:text-sm text-white mb-1">{faq.question}</h4>
+                  <p className="text-xs text-slate-400 leading-relaxed">{faq.answer}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-slate-800">
+            <div className="flex items-center gap-2 text-xs font-bold text-slate-300 mb-3">
+              <BookOpen className="h-4 w-4 text-blue-400" />
+              <span>راهنماهای فنی مرتبط:</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {brandGuide.relatedArticles.map((art, i) => (
+                <Link
+                  key={i}
+                  to={art.path}
+                  className="p-3 rounded-xl bg-slate-900 border border-slate-800 hover:border-blue-500/50 text-xs font-bold text-slate-200 hover:text-blue-400 transition flex items-center justify-between gap-2"
+                >
+                  <span>{art.title}</span>
+                  <ChevronLeft className="h-4 w-4 shrink-0 text-slate-500" />
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
       </div>
 
       <CallRequestModal

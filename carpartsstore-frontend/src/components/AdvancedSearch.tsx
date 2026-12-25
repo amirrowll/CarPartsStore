@@ -179,11 +179,11 @@ const AdvancedSearch: React.FC<AdvancedSearchProps> = ({ onSearch, initialFilter
               )}
             </div>
 
-            <div className="flex gap-2">
+            <div className="flex flex-wrap sm:flex-nowrap gap-2">
               <button
                 type="submit"
                 disabled={loading}
-                className="px-6 py-3.5 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-red-950/50 transition-all flex items-center justify-center gap-2 whitespace-nowrap min-w-[120px]"
+                className="flex-1 sm:flex-initial px-5 sm:px-6 py-3.5 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-red-950/50 transition-all flex items-center justify-center gap-2 whitespace-nowrap"
               >
                 {loading ? (
                   <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>

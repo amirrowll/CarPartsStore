@@ -4,7 +4,14 @@ import { categoryApi, productApi, completeImageUrl } from '../services/api';
 import type { Product, Category } from '../types';
 import CallRequestModal from '../components/CallRequestModal';
 import SEO from '../components/SEO';
-import { SEO_CONFIG } from '../utils/seoConfig';
+import {
+  SEO_CONFIG,
+  SITE_URL,
+  getCategoryCanonicalPath,
+  generateBreadcrumbData,
+  generateFAQData,
+} from '../utils/seoConfig';
+import { CATEGORY_SEO_GUIDES } from '../data/articlesData';
 import { Home, Phone, PhoneCall, Layers, Car, Search, X, Package, FileText, Factory, ChevronLeft, ShieldCheck, Sparkles } from 'lucide-react';
 
 const BRAND_FILTERS = [
@@ -147,16 +154,38 @@ const ProductsPageImproved: React.FC = () => {
     );
   }
 
-  const categoryTitle = category?.name || (params.name ? decodeURIComponent(params.name) : 'کاتالوگ قطعات خودرویی');
-  const categoryDescription = category?.description || 'مرکز تخصصی تأمین و توزیع منحصراً عمده قطعات فابریک، خارجات، پیچ و مهره، آرم و سوکت';
+  const categoryIdNum = category?.id || (params.id ? Number(params.id) : params.categoryId ? Number(params.categoryId) : 0);
+  const categoryGuide = CATEGORY_SEO_GUIDES[categoryIdNum];
+  const categoryTitle = categoryGuide?.h1 || category?.name || (params.name ? decodeURIComponent(params.name) : 'کاتالوگ قطعات خودرویی');
+  const categoryDescription = category?.description || categoryGuide?.seoDescription || 'مرکز تخصصی تأمین و توزیع منحصراً عمده قطعات فابریک، خارجات، پیچ و مهره و آرم و علائم خودرو';
+
+  const canonicalPath = category
+    ? getCategoryCanonicalPath(category.id, category.name)
+    : categoryIdNum
+      ? getCategoryCanonicalPath(categoryIdNum, params.name ? decodeURIComponent(params.name) : undefined)
+      : '/products';
+
+  const seoSchemas: object[] = [
+    category
+      ? SEO_CONFIG.category(category).structuredData(products)
+      : SEO_CONFIG.products.structuredData(products),
+    generateBreadcrumbData([
+      { name: 'صفحه اصلی', url: `${SITE_URL}/` },
+      ...(category
+        ? [{ name: category.name, url: `${SITE_URL}${canonicalPath}` }]
+        : [{ name: 'همه محصولات', url: `${SITE_URL}/products` }]),
+    ]),
+    ...(categoryGuide?.faqs?.length ? [generateFAQData(categoryGuide.faqs)] : []),
+  ];
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100 selection:bg-red-600 selection:text-white pb-20" dir="rtl">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-slate-900 text-slate-100 selection:bg-red-600 selection:text-white pb-20" dir="rtl">
       <SEO 
-        title={category ? SEO_CONFIG.category(category).title : SEO_CONFIG.products.title}
-        description={category ? SEO_CONFIG.category(category).description : SEO_CONFIG.products.description}
-        keywords={category ? SEO_CONFIG.category(category).keywords : SEO_CONFIG.products.keywords}
-        structuredData={category ? SEO_CONFIG.category(category).structuredData() : SEO_CONFIG.products.structuredData(products)}
+        title={categoryGuide?.seoTitle || (category ? SEO_CONFIG.category(category).title : SEO_CONFIG.products.title)}
+        description={categoryGuide?.seoDescription || (category ? SEO_CONFIG.category(category).description : SEO_CONFIG.products.description)}
+        keywords={categoryGuide?.seoKeywords || (category ? SEO_CONFIG.category(category).keywords : SEO_CONFIG.products.keywords)}
+        canonicalPath={canonicalPath}
+        structuredData={seoSchemas}
       />
       
       {/* Top Banner & Header */}
@@ -224,8 +253,8 @@ const ProductsPageImproved: React.FC = () => {
 
             {/* Car Brand Filter Tabs (سایپا / ایران خودرو / چینی) */}
             <div className="mt-8 pt-6 border-t border-slate-800">
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 scrollbar-none">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 min-w-0">
+                <div className="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 scrollbar-none min-w-0 max-w-full">
                   <span className="text-xs font-bold text-slate-400 ml-2 whitespace-nowrap">فیلتر برند خودرو:</span>
                   {BRAND_FILTERS.map((brand) => {
                     const Icon = brand.icon;
@@ -233,7 +262,7 @@ const ProductsPageImproved: React.FC = () => {
                       <button
                         key={brand.id}
                         onClick={() => handleBrandSelect(brand.id)}
-                        className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
+                        className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 shrink-0 ${
                           selectedBrand === brand.id
                             ? 'bg-red-600 text-white shadow-lg shadow-red-600/30'
                             : 'bg-slate-950 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-700/60'
@@ -247,7 +276,7 @@ const ProductsPageImproved: React.FC = () => {
                 </div>
 
                 {/* Instant Search */}
-                <div className="relative min-w-[240px]">
+                <div className="relative w-full sm:w-auto sm:min-w-[240px] min-w-0">
                   <input
                     type="text"
                     value={searchQuery}
@@ -428,6 +457,41 @@ const ProductsPageImproved: React.FC = () => {
           </div>
         )}
 
+        {/* Category-Specific Technical SEO Guide & FAQ (Boosts Google Ranking for Category Keywords) */}
+        {categoryGuide && (
+          <section className="mt-12 rounded-2xl bg-slate-950/90 border border-slate-800 p-6 md:p-8 space-y-6">
+            <div>
+              <h2 className="text-lg md:text-xl font-black text-white mb-2">{categoryGuide.guideHeading}</h2>
+              <p className="text-xs md:text-sm text-slate-300 leading-relaxed text-justify">
+                {categoryGuide.introParagraph}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {categoryGuide.highlights.map((hl, i) => (
+                <div key={i} className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-200 leading-relaxed flex items-start gap-2">
+                  <ShieldCheck className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
+                  <span>{hl}</span>
+                </div>
+              ))}
+            </div>
+
+            {categoryGuide.faqs.length > 0 && (
+              <div className="pt-4 border-t border-slate-800 space-y-3">
+                <h3 className="text-sm md:text-base font-bold text-amber-400">پرسش‌های پرتکرار همکاران در این دسته:</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {categoryGuide.faqs.map((faq, i) => (
+                    <div key={i} className="p-4 rounded-xl bg-slate-900/70 border border-slate-800">
+                      <h4 className="font-bold text-xs md:text-sm text-white mb-1">{faq.question}</h4>
+                      <p className="text-xs text-slate-400 leading-relaxed">{faq.answer}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+        )}
+
         {/* Bottom Wholesale Lead Banner */}
         <div className="mt-14 rounded-2xl bg-gradient-to-r from-red-950/60 via-slate-950 to-slate-950 border border-red-900/40 p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
           <div className="space-y-1 text-center md:text-right">
@@ -436,7 +500,7 @@ const ProductsPageImproved: React.FC = () => {
               خرید عمده، استعلام لیست قطعات و سفارش سازمانی
             </h4>
             <p className="text-xs md:text-sm text-slate-400 max-w-xl">
-              تأمین مستقیم انواع خارجات فلزی و پلیمری، پیچ و مهره خودرویی، آرم و سوکت با تیراژ بالا برای همکاران سراسر کشور
+              تأمین مستقیم انواع خارجات فلزی و پلیمری، پیچ و مهره خودرویی و آرم و علائم فابریک با تیراژ بالا برای همکاران سراسر کشور
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">

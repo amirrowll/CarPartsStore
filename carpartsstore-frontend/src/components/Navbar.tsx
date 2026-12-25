@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, Search, PhoneCall, Layers, Wrench, ShieldAlert, Zap, Car, Home, Download } from 'lucide-react';
+import { Menu, X, Search, PhoneCall, Layers, Wrench, ShieldAlert, Car, Home, Download, BookOpen } from 'lucide-react';
 import { Phone as PhoneIcon, WhatsApp, Telegram } from '@mui/icons-material';
 import CallRequestModal from './CallRequestModal';
 
@@ -39,18 +39,21 @@ const Navbar: React.FC = () => {
 
   return (
     <>
-      <header className="sticky top-0 z-50 bg-white shadow-md border-b border-gray-200" dir="rtl">
+      <header className="sticky top-0 z-50 w-full max-w-full bg-white shadow-md border-b border-gray-200 overflow-x-clip" dir="rtl">
         {/* Top Info Bar */}
-        <div className="bg-gradient-to-r from-gray-950 via-gray-900 to-black text-white text-xs py-2 px-4 border-b border-red-600/30">
-          <div className="container mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-center sm:text-right">
-              <span className="inline-block w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
-              <span className="font-semibold text-gray-200">
+        <div className="bg-gradient-to-r from-gray-950 via-gray-900 to-black text-white text-xs py-2 px-3 sm:px-4 border-b border-red-600/30 overflow-hidden">
+          <div className="container mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 min-w-0">
+            <div className="flex items-center justify-center sm:justify-start gap-2 text-center sm:text-right min-w-0 max-w-full">
+              <span className="relative flex h-2 w-2 shrink-0">
+                <span className="inline-flex h-full w-full rounded-full bg-red-500 animate-ping opacity-75"></span>
+                <span className="absolute inset-0 inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+              </span>
+              <span className="font-semibold text-gray-200 leading-snug text-[11px] sm:text-xs">
                 مرکز تخصصی پخش عمده: تمامی خارجات فلزی و پلیمری / پیچ و مهره خودرویی (فروش منحصراً عمده)
               </span>
             </div>
             
-            <div className="flex items-center gap-4 text-gray-300">
+            <div className="flex items-center flex-wrap justify-center gap-3 sm:gap-4 text-gray-300 shrink-0">
               <a 
                 href="https://chat.whatsapp.com/CGCLTGEoouVEfgybJMlWw8?mode=wwc" 
                 target="_blank" 
@@ -63,7 +66,7 @@ const Navbar: React.FC = () => {
               </a>
 
               <a 
-                href="https://t.me/pinparts" 
+                href="https://t.me/Pinparts1" 
                 target="_blank" 
                 rel="noreferrer"
                 className="inline-flex items-center gap-1 hover:text-blue-400 transition-colors"
@@ -78,7 +81,7 @@ const Navbar: React.FC = () => {
                 className="inline-flex items-center gap-1 text-red-400 font-bold hover:text-red-300 transition-colors"
                 title="واحد فروش و استعلام عمده پین‌پارت"
               >
-                <PhoneCall className="h-3.5 w-3.5" />
+                <PhoneCall className="h-3.5 w-3.5 shrink-0" />
                 <span className="dir-ltr tracking-wider font-mono">09196408805</span>
               </a>
             </div>
@@ -86,29 +89,34 @@ const Navbar: React.FC = () => {
         </div>
 
         {/* Main Header */}
-        <div className="container mx-auto px-4 py-3">
-          <div className="flex items-center justify-between gap-4">
+        <div className="container mx-auto px-3 sm:px-4 py-2.5 sm:py-3">
+          <div className="flex items-center justify-between gap-2 sm:gap-4 min-w-0">
             {/* Logo */}
-            <Link to="/" className="flex items-center gap-3 shrink-0 group">
-              <div className="relative">
+            <Link to="/" className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 lg:flex-initial lg:shrink-0 group">
+              <div className="relative shrink-0">
                 <img 
-                  src="/logo.png" 
-                  alt="Pinpart Logo"
-                  className="h-12 md:h-14 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+                  src="/logo.webp" 
+                  alt="لوگوی پین‌پارت - پخش عمده خارجات، پیچ و مهره و آرم خودرو"
+                  width="56"
+                  height="56"
+                  decoding="async"
+                  className="h-10 sm:h-12 md:h-14 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
                   onError={(e) => {
                     const target = e.target as HTMLImageElement;
-                    target.src = '/PinpartStore.JPEG';
+                    if (!target.src.endsWith('/logo.png')) {
+                      target.src = '/logo.png';
+                    }
                   }}
                 />
               </div>
-              <div className="flex flex-col">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xl md:text-2xl font-black text-gray-950 tracking-tight">پین‌پارت</span>
-                  <span className="text-xs md:text-sm font-bold text-red-600 bg-red-50 border border-red-200 px-2 py-0.5 rounded-md">
+              <div className="flex flex-col min-w-0 overflow-hidden">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="text-lg sm:text-xl md:text-2xl font-black text-gray-950 tracking-tight whitespace-nowrap">پین‌پارت</span>
+                  <span className="text-[10px] sm:text-xs md:text-sm font-bold text-red-600 bg-red-50 border border-red-200 px-1.5 sm:px-2 py-0.5 rounded-md whitespace-nowrap shrink-0">
                     فروش عمده
                   </span>
                 </div>
-                <span className="text-[11px] md:text-xs text-gray-500 font-medium">
+                <span className="text-[10px] sm:text-[11px] md:text-xs text-gray-500 font-medium truncate">
                   تولید و پخش خارجات، پیچ و مهره، آرم و علائم
                 </span>
               </div>
@@ -135,18 +143,15 @@ const Navbar: React.FC = () => {
             </div>
 
             {/* Header Actions */}
-            <div className="flex items-center gap-2 sm:gap-3">
-              <a
-                href="/catalog/pinpart-catalog.pdf"
-                download="pinpart-catalog.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
+            <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
+              <Link
+                to="/catalogs"
                 className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-slate-900 hover:bg-slate-800 text-amber-400 hover:text-amber-300 border border-slate-700 font-bold text-xs md:text-sm rounded-2xl shadow-sm transition-all"
-                title="دانلود فایل کاتالوگ جامع محصولات پین‌پارت"
+                title="مشاهده و دانلود کاتالوگ‌های رسمی پین‌پارت (PDF)"
               >
                 <Download className="h-4 w-4" />
-                <span>دانلود کاتالوگ</span>
-              </a>
+                <span>کاتالوگ‌ها</span>
+              </Link>
 
               <button
                 onClick={() => setIsCallModalOpen(true)}
@@ -159,19 +164,19 @@ const Navbar: React.FC = () => {
               {/* Mobile Search Button */}
               <button
                 onClick={() => setMobileSearchOpen(!mobileSearchOpen)}
-                className="lg:hidden p-2 text-gray-700 hover:text-red-600 hover:bg-gray-100 rounded-xl"
+                className="lg:hidden p-1.5 sm:p-2 text-gray-700 hover:text-red-600 hover:bg-gray-100 rounded-xl shrink-0"
                 aria-label="جستجو"
               >
-                <Search className="h-6 w-6" />
+                <Search className="h-5 w-5 sm:h-6 sm:w-6" />
               </button>
 
               {/* Mobile Menu Button */}
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="lg:hidden p-2 text-gray-700 hover:text-red-600 hover:bg-gray-100 rounded-xl"
+                className="lg:hidden p-1.5 sm:p-2 text-gray-700 hover:text-red-600 hover:bg-gray-100 rounded-xl shrink-0"
                 aria-label="منو"
               >
-                {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+                {isMenuOpen ? <X className="h-5 w-5 sm:h-6 sm:w-6" /> : <Menu className="h-5 w-5 sm:h-6 sm:w-6" />}
               </button>
             </div>
           </div>
@@ -251,8 +256,20 @@ const Navbar: React.FC = () => {
                 ))}
               </div>
 
-              {/* Advanced search & Contact Links */}
-              <div className="flex items-center gap-2">
+              {/* Advanced search, Articles & Contact Links */}
+              <div className="flex items-center gap-1">
+                <Link
+                  to="/articles"
+                  className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl transition-colors ${
+                    location.pathname.startsWith('/articles')
+                      ? 'text-red-700 bg-red-100'
+                      : 'text-gray-800 hover:text-red-600 hover:bg-gray-100'
+                  }`}
+                >
+                  <BookOpen className="h-3.5 w-3.5 text-red-500" />
+                  <span>مقالات</span>
+                </Link>
+
                 <Link
                   to="/advanced-search"
                   className="inline-flex items-center gap-1 text-xs font-bold text-gray-700 hover:text-red-600 px-3 py-2 rounded-xl hover:bg-gray-100 transition-colors"
@@ -325,17 +342,22 @@ const Navbar: React.FC = () => {
             </div>
 
             <div className="pt-2 border-t border-gray-100 flex flex-col gap-2">
-              <a
-                href="/catalog/pinpart-catalog.pdf"
-                download="pinpart-catalog.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                to="/catalogs"
                 onClick={() => setIsMenuOpen(false)}
                 className="flex items-center gap-2 p-2 text-sm text-amber-700 bg-amber-50 hover:bg-amber-100 rounded-xl font-bold"
               >
                 <Download className="h-4 w-4 text-amber-600" />
-                <span>دانلود کاتالوگ جامع پین‌پارت (PDF)</span>
-              </a>
+                <span>کاتالوگ‌های رسمی پین‌پارت (PDF)</span>
+              </Link>
+              <Link
+                to="/articles"
+                onClick={() => setIsMenuOpen(false)}
+                className="flex items-center gap-2 p-2 text-sm text-gray-800 bg-gray-50 hover:bg-red-50 hover:text-red-600 rounded-xl font-bold"
+              >
+                <BookOpen className="h-4 w-4 text-red-500" />
+                <span>مقالات و راهنمای تخصصی قطعات</span>
+              </Link>
               <Link
                 to="/advanced-search"
                 onClick={() => setIsMenuOpen(false)}

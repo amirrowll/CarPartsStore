@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: carparts-sqlserver
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=YourStrong!Passw0rd
+      - MSSQL_PID=Express
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - carparts-network
+
+  backend:
+    build:
+      context: ./Backend
+      dockerfile: Dockerfile
+    container_name: carparts-backend
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=CarPartsStore;User Id=sa;Password=YourStrong!Passw0rd;TrustServerCertificate=true;
+      - Token__Key=super-secret-key-32-chars-long-1234567890
+    ports:
+      - "5000:80"
+    depends_on:
+      - sqlserver
+    networks:
+      - carparts-network
+
+  admin-panel:
+    build:
+      context: ./Frontend/admin-panel
+      dockerfile: Dockerfile
+    container_name: carparts-admin-panel
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - carparts-network
+
+volumes:
+  sqlserver_data:
+
+networks:
+  carparts-network:
+    driver: bridge

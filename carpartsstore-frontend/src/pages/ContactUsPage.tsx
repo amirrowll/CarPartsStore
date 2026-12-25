@@ -15,6 +15,8 @@ import {
 } from 'lucide-react';
 import { WhatsApp, Telegram, Instagram } from '@mui/icons-material';
 import api from '../services/api';
+import SEO from '../components/SEO';
+import { SEO_CONFIG, SITE_URL, generateBreadcrumbData } from '../utils/seoConfig';
 
 const ContactUsPage: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -59,8 +61,23 @@ const ContactUsPage: React.FC = () => {
     }
   };
 
+  const contactSchemas = [
+    SEO_CONFIG.contact.structuredData(),
+    generateBreadcrumbData([
+      { name: 'صفحه اصلی', url: `${SITE_URL}/` },
+      { name: 'تماس با ما و استعلام قیمت', url: `${SITE_URL}/contact-us` },
+    ]),
+  ];
+
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100 pb-20" dir="rtl">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-slate-900 text-slate-100 pb-20" dir="rtl">
+      <SEO
+        title={SEO_CONFIG.contact.title}
+        description={SEO_CONFIG.contact.description}
+        keywords={SEO_CONFIG.contact.keywords}
+        canonicalPath="/contact-us"
+        structuredData={contactSchemas}
+      />
       
       {/* Top Breadcrumb & Header */}
       <div className="bg-slate-950 border-b border-slate-800">
@@ -83,7 +100,7 @@ const ContactUsPage: React.FC = () => {
               ارتباط مستقیم با دفتر پخش <span className="text-red-500">پین‌پارت</span>
             </h1>
             <p className="text-sm md:text-base text-slate-300 mt-2 leading-relaxed">
-              جهت استعلام موجودی عمده، دریافت کاتالوگ و ثبت پیش‌فاکتور ملزومات، پیچ و مهره، خار، آرم و سوکت با ما در تماس باشید.
+              جهت استعلام موجودی عمده، دریافت کاتالوگ و ثبت پیش‌فاکتور ملزومات، پیچ و مهره، خار و آرم و علائم با ما در تماس باشید.
             </p>
           </div>
         </div>
@@ -109,20 +126,20 @@ const ContactUsPage: React.FC = () => {
                 </div>
                 <h2 className="text-xl font-bold text-white mt-1">واحد فروش و استعلام قیمت عمده</h2>
                 <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                  مشاوره فنی، صدور پیش‌فاکتور، استعلام فوری موجودی خار، پیچ و مهره و سوکت
+                  مشاوره فنی، صدور پیش‌فاکتور، استعلام فوری موجودی خار، پیچ و مهره و آرم و علائم
                 </p>
               </div>
             </div>
 
             <div className="mt-6 pt-6 border-t border-slate-800/80 space-y-4">
-              <div className="flex items-center justify-between bg-slate-900 p-4 rounded-xl border border-slate-800">
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900 p-4 rounded-xl border border-slate-800">
                 <div className="text-xs text-slate-400">
                   <span>تلفن مستقیم سفارشات:</span>
                   <div className="text-lg font-black text-white font-mono tracking-wider mt-0.5">۰۹۱۹۶۴۰۸۸۰۵</div>
                 </div>
                 <a
                   href="tel:09196408805"
-                  className="px-5 py-2.5 bg-red-600 hover:bg-red-500 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center gap-1.5"
+                  className="px-4 sm:px-5 py-2.5 bg-red-600 hover:bg-red-500 text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center gap-1.5 shrink-0"
                 >
                   <Phone className="h-4 w-4" />
                   <span>تماس فوری</span>
@@ -173,14 +190,14 @@ const ContactUsPage: React.FC = () => {
             </div>
 
             <div className="mt-6 pt-6 border-t border-slate-800/80 space-y-4">
-              <div className="flex items-center justify-between bg-slate-900 p-4 rounded-xl border border-slate-800">
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900 p-4 rounded-xl border border-slate-800">
                 <div className="text-xs text-slate-400">
                   <span>تلفن تماس مدیریت:</span>
                   <div className="text-lg font-black text-white font-mono tracking-wider mt-0.5">۰۹۳۰۸۳۶۸۰۸۹</div>
                 </div>
                 <a
                   href="tel:09308368089"
-                  className="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold transition-all border border-slate-700 flex items-center gap-1.5"
+                  className="px-4 sm:px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold transition-all border border-slate-700 flex items-center gap-1.5 shrink-0"
                 >
                   <Phone className="h-4 w-4" />
                   <span>تماس با مدیریت</span>
@@ -276,7 +293,6 @@ const ContactUsPage: React.FC = () => {
                   <option value="خارجات فلزی و پلیمری">خارجات فلزی و پلیمری (خار و بست)</option>
                   <option value="پیچ و مهره خودرویی">پیچ و مهره و واشر خودرویی</option>
                   <option value="آرم و علائم">آرم، مارک و نوشته خودرو</option>
-                  <option value="سوکت و سیم‌کشی">سوکت و اتصالات برقی</option>
                   <option value="لوازم سایپا">ملزومات خودروهای سایپا</option>
                   <option value="لوازم ایران‌خودرو">ملزومات خودروهای ایران‌خودرو</option>
                   <option value="لوازم چینی">ملزومات خودروهای چینی</option>

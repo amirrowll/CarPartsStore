@@ -2,12 +2,12 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
 const SITE_URL = 'https://pinparts.ir';
-const SITE_NAME = 'پین‌ پارت (Pinparts)';
+const SITE_NAME = 'پین‌پارت (Pinparts)';
 const DEFAULT_IMAGE = `${SITE_URL}/logo.jpg`;
-const DEFAULT_TITLE = 'خارجات ماشین و لوازم یدکی خودرو | خرید عمده خار و بست چراغ برق | پین پارت';
-const DEFAULT_DESC = 'بزرگترین مرکز تولید و پخش عمده خارجات ماشین، انواع خار و بست پلیمری و فلزی خودرو، پیچ و مهره استاندارد، سوکت سیم‌کشی و لوازم یدکی ایران خودرو، سایپا و خودروهای چینی در بازار چراغ برق تهران با بهترین قیمت دست‌اول در پین پارت.';
-const DEFAULT_KEYWORDS = 'خارجات ماشین, لوازم یدکی خودرو, لوازم یدکی, خارجات خودرو, لوازم یدکی ماشین, خرید عمده لوازم یدکی, خار خودرو, خار و بست, خار تودری, خار آمپولی, خار شلگیر, پیچ و مهره خودرو, پیچ و مهره ماشین, سوکت ماشین, سوکت خودرو, اتصالات خودرو, لوازم یدکی ایران خودرو, لوازم یدکی سایپا, لوازم یدکی چینی, بازار چراغ برق تهران, پین پارت, Pinparts';
-const DEFAULT_AUTHOR = 'پین پارت | Pinparts';
+const DEFAULT_TITLE = 'پین‌پارت | پخش عمده خارجات خودرو، پیچ و مهره ماشین و آرم و علائم فابریک چراغ برق';
+const DEFAULT_DESC = 'مرکز تخصصی تولید و پخش منحصراً عمده خارجات خودرو (انواع خار تودری، شلگیر، سپر و آمپولی)، پیچ و مهره استاندارد گرید 8.8 و 10.9 (پیچ چرخ، سرسیلندر، طبق، خار مهره) و آرم و علائم فابریک ایران‌خودرو، سایپا و چینی در بازار چراغ برق تهران.';
+const DEFAULT_KEYWORDS = 'خارجات خودرو, خارجات ماشین, خرید عمده خار خودرو, خار تودری پژو, خار تودری پراید, خار شلگیر, خار سپر, خار آمپولی, پیچ و مهره خودرو, خرید عمده پیچ و مهره خودرویی, پیچ سرسیلندر, پیچ چرخ, پیچ طبق, پیچ کارتل, خار مهره, مهره قفلی, واشر خودرویی, آرم خودرو, آرم و علائم خودرو, آرم جلوپنجره, آرم صندوق عقب, آرم دنا, آرم تارا, آرم شاهین, آرم اطلس, آرم خودرو چینی, بورس پیچ و مهره چراغ برق تهران, پین پارت, Pinparts';
+const DEFAULT_AUTHOR = 'پین‌پارت | Pinparts';
 const DEFAULT_LOCALE = 'fa_IR';
 
 interface SEOProps {
@@ -18,13 +18,15 @@ interface SEOProps {
   type?: 'website' | 'product' | 'article';
   structuredData?: object | object[];
   noindex?: boolean;
+  canonicalPath?: string;
+  publishedTime?: string;
+  modifiedTime?: string;
 }
 
-const setMeta = (selector: string, attr: string, value: string, attrName = 'content') => {
+const setMeta = (selector: string, value: string, attrName = 'content') => {
   let el = document.querySelector(selector) as HTMLMetaElement | null;
   if (!el) {
     el = document.createElement('meta');
-    // Extract the attribute value from selector like meta[name="description"]
     const match = selector.match(/\[(.*?)="(.*?)"\]/);
     if (match) {
       el.setAttribute(match[1], match[2]);
@@ -32,6 +34,10 @@ const setMeta = (selector: string, attr: string, value: string, attrName = 'cont
     document.head.appendChild(el);
   }
   el.setAttribute(attrName, value);
+};
+
+const removeMeta = (selector: string) => {
+  document.querySelector(selector)?.remove();
 };
 
 const setLink = (rel: string, href: string) => {
@@ -44,6 +50,31 @@ const setLink = (rel: string, href: string) => {
   el.href = href;
 };
 
+const normalizePath = (rawPath: string): string => {
+  if (!rawPath || rawPath === '/') return '/';
+  const clean = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
+  return clean.replace(/\/+$/, '');
+};
+
+const inferImageMimeType = (url: string): string => {
+  const lower = url.toLowerCase().split('?')[0];
+  if (lower.endsWith('.webp')) return 'image/webp';
+  if (lower.endsWith('.png')) return 'image/png';
+  if (lower.endsWith('.svg')) return 'image/svg+xml';
+  return 'image/jpeg';
+};
+
+const resolveAbsoluteImage = (image?: string): string => {
+  if (!image) return DEFAULT_IMAGE;
+  if (image.includes('127.0.0.1') || image.includes('localhost')) {
+    const idx = image.indexOf('/uploads/');
+    if (idx !== -1) return `${SITE_URL}${image.slice(idx)}`;
+    return DEFAULT_IMAGE;
+  }
+  if (image.startsWith('http://') || image.startsWith('https://')) return image;
+  return `${SITE_URL}${image.startsWith('/') ? image : `/${image}`}`;
+};
+
 const SEO: React.FC<SEOProps> = ({
   title,
   description,
@@ -52,30 +83,43 @@ const SEO: React.FC<SEOProps> = ({
   type = 'website',
   structuredData,
   noindex = false,
+  canonicalPath,
+  publishedTime,
+  modifiedTime,
 }) => {
   const location = useLocation();
-  const canonicalUrl = `${SITE_URL}${location.pathname}`;
-  const fullTitle = title 
-    ? (title.includes('پین پارت') || title.includes('پین‌ پارت') || title.includes('Pinparts') ? title : `${title} | ${SITE_NAME}`)
+  const resolvedPath = normalizePath(canonicalPath ?? location.pathname);
+  const canonicalUrl = `${SITE_URL}${resolvedPath}`;
+  const fullTitle = title
+    ? (title.includes('پین پارت') || title.includes('پین‌ پارت') || title.includes('پین‌پارت') || title.includes('Pinparts')
+        ? title
+        : `${title} | ${SITE_NAME}`)
     : DEFAULT_TITLE;
   const desc = description || DEFAULT_DESC;
   const kw = keywords || DEFAULT_KEYWORDS;
-  const img = image.startsWith('http') ? image : `${SITE_URL}${image}`;
+  const img = resolveAbsoluteImage(image);
+  const imgMime = inferImageMimeType(img);
+  const sdSignature = structuredData ? JSON.stringify(structuredData) : '';
 
   useEffect(() => {
     // Title
     document.title = fullTitle;
 
-    // Basic
-    setMeta('meta[name="description"]', 'name', desc);
-    setMeta('meta[name="keywords"]', 'name', kw);
-    setMeta('meta[name="author"]', 'name', DEFAULT_AUTHOR);
-    setMeta('meta[name="robots"]', 'name', noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
-    setMeta('meta[name="googlebot"]', 'name', 'index, follow');
-    setMeta('meta[name="bingbot"]', 'name', 'index, follow');
+    // Basic meta tags
+    const robotsDirective = noindex
+      ? 'noindex, nofollow'
+      : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+    const botDirective = noindex ? 'noindex, nofollow' : 'index, follow';
+
+    setMeta('meta[name="description"]', desc);
+    setMeta('meta[name="keywords"]', kw);
+    setMeta('meta[name="author"]', DEFAULT_AUTHOR);
+    setMeta('meta[name="robots"]', robotsDirective);
+    setMeta('meta[name="googlebot"]', botDirective);
+    setMeta('meta[name="bingbot"]', botDirective);
     setLink('canonical', canonicalUrl);
-    
-    // Set hreflang attributes
+
+    // Hreflang attributes
     const setHreflang = (lang: string, href: string) => {
       let el = document.querySelector(`link[rel="alternate"][hreflang="${lang}"]`) as HTMLLinkElement | null;
       if (!el) {
@@ -86,53 +130,73 @@ const SEO: React.FC<SEOProps> = ({
       }
       el.href = href;
     };
-    
+
     setHreflang('fa', canonicalUrl);
     setHreflang('fa-ir', canonicalUrl);
     setHreflang('x-default', canonicalUrl);
 
     // Open Graph
-    setMeta('meta[property="og:title"]', 'property', fullTitle);
-    setMeta('meta[property="og:description"]', 'property', desc);
-    setMeta('meta[property="og:image"]', 'property', img);
-    setMeta('meta[property="og:image:width"]', 'property', '1200');
-    setMeta('meta[property="og:image:height"]', 'property', '630');
-    setMeta('meta[property="og:image:alt"]', 'property', fullTitle);
-    setMeta('meta[property="og:image:type"]', 'property', 'image/jpeg');
-    setMeta('meta[property="og:url"]', 'property', canonicalUrl);
-    setMeta('meta[property="og:type"]', 'property', type);
-    setMeta('meta[property="og:locale"]', 'property', DEFAULT_LOCALE);
-    setMeta('meta[property="og:locale:alternate"]', 'property', 'en_US');
-    setMeta('meta[property="og:site_name"]', 'property', SITE_NAME);
-    setMeta('meta[property="og:price:amount"]', 'property', '0');
-    setMeta('meta[property="og:price:currency"]', 'property', 'IRR');
+    setMeta('meta[property="og:title"]', fullTitle);
+    setMeta('meta[property="og:description"]', desc);
+    setMeta('meta[property="og:image"]', img);
+    setMeta('meta[property="og:image:secure_url"]', img);
+    setMeta('meta[property="og:image:alt"]', fullTitle);
+    setMeta('meta[property="og:image:type"]', imgMime);
+    if (img === DEFAULT_IMAGE) {
+      setMeta('meta[property="og:image:width"]', '1024');
+      setMeta('meta[property="og:image:height"]', '1024');
+    } else {
+      removeMeta('meta[property="og:image:width"]');
+      removeMeta('meta[property="og:image:height"]');
+    }
+    setMeta('meta[property="og:url"]', canonicalUrl);
+    setMeta('meta[property="og:type"]', type);
+    setMeta('meta[property="og:locale"]', DEFAULT_LOCALE);
+    setMeta('meta[property="og:locale:alternate"]', 'en_US');
+    setMeta('meta[property="og:site_name"]', SITE_NAME);
+
+    if (type === 'article' && publishedTime) {
+      setMeta('meta[property="article:published_time"]', publishedTime);
+    } else {
+      removeMeta('meta[property="article:published_time"]');
+    }
+    if (type === 'article' && modifiedTime) {
+      setMeta('meta[property="article:modified_time"]', modifiedTime);
+    } else {
+      removeMeta('meta[property="article:modified_time"]');
+    }
+
+    // Ensure invalid zero-price OG tags never appear on B2B inquiry pages
+    removeMeta('meta[property="og:price:amount"]');
+    removeMeta('meta[property="og:price:currency"]');
 
     // Twitter Card
-    setMeta('meta[name="twitter:card"]', 'name', 'summary_large_image');
-    setMeta('meta[name="twitter:title"]', 'name', fullTitle);
-    setMeta('meta[name="twitter:description"]', 'name', desc);
-    setMeta('meta[name="twitter:image"]', 'name', img);
-    setMeta('meta[name="twitter:image:alt"]', 'name', fullTitle);
-    setMeta('meta[name="twitter:site"]', 'name', '@pinpartstore');
-    setMeta('meta[name="twitter:creator"]', 'name', '@pinpartstore');
+    setMeta('meta[name="twitter:card"]', 'summary_large_image');
+    setMeta('meta[name="twitter:title"]', fullTitle);
+    setMeta('meta[name="twitter:description"]', desc);
+    setMeta('meta[name="twitter:image"]', img);
+    setMeta('meta[name="twitter:image:alt"]', fullTitle);
+    setMeta('meta[name="twitter:site"]', '@pinparts');
+    setMeta('meta[name="twitter:creator"]', '@pinparts');
 
-    // Structured Data
-    const removeSD = (id: string) => document.getElementById(id)?.remove();
-    removeSD('sd-main');
-    removeSD('sd-extra');
-    removeSD('sd-breadcrumb');
+    // Structured Data: clear previous dynamic scripts & static homepage breadcrumb to prevent duplicates
+    document.querySelectorAll('script[data-seo-sd="true"]').forEach((el) => el.remove());
+    document.getElementById('sd-main')?.remove();
+    document.getElementById('sd-extra')?.remove();
+    document.getElementById('sd-breadcrumb')?.remove();
+    document.getElementById('sd-breadcrumb-static')?.remove();
 
     if (structuredData) {
-      const items = Array.isArray(structuredData) ? structuredData : [structuredData];
+      const items = (Array.isArray(structuredData) ? structuredData : [structuredData]).filter(Boolean);
       items.forEach((sd, i) => {
         const script = document.createElement('script');
-        script.id = i === 0 ? 'sd-main' : i === 1 ? 'sd-breadcrumb' : 'sd-extra';
+        script.id = `sd-page-${i}`;
+        script.setAttribute('data-seo-sd', 'true');
         script.type = 'application/ld+json';
         script.textContent = JSON.stringify(sd);
         document.head.appendChild(script);
       });
-    } else {
-      // Default BreadcrumbList
+    } else if (!noindex) {
       const breadcrumbSchema = {
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
@@ -141,22 +205,19 @@ const SEO: React.FC<SEOProps> = ({
             '@type': 'ListItem',
             position: 1,
             name: 'خانه',
-            item: SITE_URL
-          }
-        ]
+            item: `${SITE_URL}/`,
+          },
+        ],
       };
-      
+
       const script = document.createElement('script');
-      script.id = 'sd-breadcrumb';
+      script.id = 'sd-page-breadcrumb';
+      script.setAttribute('data-seo-sd', 'true');
       script.type = 'application/ld+json';
       script.textContent = JSON.stringify(breadcrumbSchema);
       document.head.appendChild(script);
     }
-
-    return () => {
-      document.title = DEFAULT_TITLE;
-    };
-  }, [fullTitle, desc, kw, img, type, canonicalUrl, noindex, structuredData]);
+  }, [fullTitle, desc, kw, img, imgMime, type, canonicalUrl, noindex, sdSignature, publishedTime, modifiedTime]);
 
   return null;
 };

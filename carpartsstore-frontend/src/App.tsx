@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { Suspense, lazy } from 'react';
 import { AppProvider } from './context/AppContext';
 import { AuthProvider } from './context/AuthContext';
@@ -31,6 +31,9 @@ const AdvancedSearchPage = lazy(() => import('./pages/AdvancedSearchPage'));
 const SearchTestPage = lazy(() => import('./pages/SearchTestPage'));
 const TestPage = lazy(() => import('./pages/TestPage'));
 const ContactUsPage = lazy(() => import('./pages/ContactUsPage'));
+const CatalogsPage = lazy(() => import('./pages/CatalogsPage'));
+const ArticlesPage = lazy(() => import('./pages/ArticlesPage'));
+const ArticleDetailPage = lazy(() => import('./pages/ArticleDetailPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 // Loading fallback
@@ -55,6 +58,7 @@ function App() {
             <Routes>
               {/* Admin Login Page - بدون لایه اصلی */}
               <Route path="/admin/login" element={<AdminLoginPage />} />
+              <Route path="/login" element={<Navigate to="/admin/login" replace />} />
               
               {/* Main Layout Routes */}
               <Route path="/" element={<MainLayout />}>
@@ -72,6 +76,10 @@ function App() {
                 <Route path="search-test" element={<SearchTestPage />} />
                 <Route path="test" element={<TestPage />} />
                 <Route path="contact-us" element={<ContactUsPage />} />
+                <Route path="catalogs" element={<CatalogsPage />} />
+                <Route path="catalog" element={<CatalogsPage />} />
+                <Route path="articles" element={<ArticlesPage />} />
+                <Route path="articles/:slug" element={<ArticleDetailPage />} />
               </Route>
               
               {/* Admin Routes with New Layout */}

@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Search, PhoneCall, ShieldCheck, Truck, Layers, Wrench, Shield, Zap, Send, CheckCircle2, ChevronLeft } from 'lucide-react';
-import api from '../services/api';
+import { Search, PhoneCall, ShieldCheck, Truck, Layers, Wrench, Shield, Send, CheckCircle2, ChevronLeft } from 'lucide-react';
+import api, { productApi } from '../services/api';
 import CallRequestModal from './CallRequestModal';
 
 const Hero: React.FC = () => {
@@ -12,6 +12,17 @@ const Hero: React.FC = () => {
   const [leadSuccess, setLeadSuccess] = useState(false);
   const [leadError, setLeadError] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [totalProducts, setTotalProducts] = useState<number | null>(null);
+
+  useEffect(() => {
+    productApi.getAll({ pageSize: 1 })
+      .then((res) => {
+        if (typeof res?.totalCount === 'number' && res.totalCount > 0) {
+          setTotalProducts(res.totalCount);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,13 +60,19 @@ const Hero: React.FC = () => {
 
   return (
     <section className="relative overflow-hidden bg-slate-950 text-white min-h-[620px] lg:min-h-[680px] flex items-center" dir="rtl">
-      {/* Background Hero Image - Bright Hardware Showcase */}
+      {/* Background Hero Image - Bright Hardware Showcase (WebP for optimal LCP) */}
       <div className="absolute inset-0 z-0">
-        <img
-          src="/hero-banner.jpg"
-          alt="تولید و توزیع تمامی خارجات فلزی و پلیمری و پیچ و مهره خودرویی"
-          className="w-full h-full object-cover object-center lg:object-right transition-transform duration-700 hover:scale-105"
-        />
+        <picture>
+          <source srcSet="/hero-banner.webp" type="image/webp" />
+          <img
+            src="/hero-banner.jpg"
+            alt="تولید و توزیع تمامی خارجات فلزی و پلیمری و پیچ و مهره خودرویی"
+            fetchPriority="high"
+            loading="eager"
+            decoding="async"
+            className="w-full h-full object-cover object-center lg:object-right transition-transform duration-700 hover:scale-105"
+          />
+        </picture>
         {/* Soft elegant gradient: dark on the right for text contrast, clear and bright on the left to show the hardware */}
         <div className="absolute inset-0 bg-gradient-to-l from-slate-950/95 via-slate-950/80 to-slate-950/20"></div>
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-slate-950/40"></div>
@@ -65,25 +82,28 @@ const Hero: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           
           {/* Right Column: Hero Content & Typography */}
-          <div className="lg:col-span-7 space-y-6 text-right">
+          <div className="lg:col-span-7 space-y-6 text-right min-w-0">
             
             {/* Top Pill Badge */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-red-500/40 text-red-400 text-xs md:text-sm font-bold shadow-lg backdrop-blur-md">
-              <span className="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-red-500/40 text-red-400 text-xs md:text-sm font-bold shadow-lg backdrop-blur-md max-w-full">
+              <span className="relative flex h-2 w-2 shrink-0">
+                <span className="inline-flex h-full w-full rounded-full bg-red-500 animate-ping opacity-75"></span>
+                <span className="absolute inset-0 inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+              </span>
               <span>پین‌پارت | مرجع تخصصی تأمین و پخش عمده ملزومات خودرو</span>
             </div>
 
-            {/* Main Headline with generous line-height and clean distinct hierarchy */}
+            {/* Main Headline with crisp natural Persian hierarchy & high-impact SEO */}
             <div className="space-y-2 pb-1">
               <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-4xl xl:text-5xl font-black text-white leading-snug">
-                <span className="block text-slate-200 font-extrabold text-lg sm:text-xl md:text-2xl lg:text-3xl mb-1 opacity-90">
-                  تولید و پخش عمده
+                <span className="block text-slate-200 font-extrabold text-base sm:text-xl md:text-2xl mb-1 opacity-95">
+                  تولید و پخش عمده در بازار چراغ برق تهران
                 </span>
                 <span className="block text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-rose-400 to-amber-400 py-1 font-black">
-                  خارجات ماشین و لوازم یدکی خودرو
+                  خارجات، پیچ و مهره و آرم خودرو
                 </span>
-                <span className="block text-slate-100 text-base sm:text-lg md:text-2xl lg:text-2xl font-bold mt-1 opacity-95">
-                  انواع خار و بست، پیچ و مهره، آرم و علائم فابریک چراغ برق
+                <span className="block text-slate-100 text-sm sm:text-lg md:text-xl lg:text-2xl font-bold mt-1 opacity-95 leading-relaxed">
+                  تأمین دست‌اول انواع خار و بست، پیچ‌ومهره استاندارد و علائم فابریک ایران‌خودرو، سایپا و چینی
                 </span>
               </h1>
             </div>
@@ -171,7 +191,7 @@ const Hero: React.FC = () => {
           </div>
 
           {/* Left Column: Quick Category Access Cards with crisp badges */}
-          <div className="lg:col-span-5 flex flex-col justify-center gap-3">
+          <div className="lg:col-span-5 flex flex-col justify-center gap-3 min-w-0">
             <Link
               to="/category/10/خارجات"
               className="group p-4 bg-slate-900/80 hover:bg-slate-900 border border-slate-800 hover:border-red-500/60 rounded-2xl transition-all shadow-xl hover:-translate-y-0.5 flex items-center justify-between backdrop-blur-md"
@@ -247,7 +267,11 @@ const Hero: React.FC = () => {
           </div>
           <div className="flex items-center gap-2.5">
             <Layers className="h-4 w-4 text-blue-500 shrink-0" />
-            <span>تنوع بیش از ۵,۰۰۰ قلم قطعه فابریک</span>
+            <span>
+              {totalProducts !== null
+                ? `تنوع +${totalProducts.toLocaleString()} قلم قطعه فابریک فعال`
+                : 'تنوع کامل قطعات و خارجات فابریک فعال'}
+            </span>
           </div>
         </div>
       </div>

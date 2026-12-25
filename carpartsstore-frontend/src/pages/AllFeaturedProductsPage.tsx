@@ -1,27 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { productApi } from '../services/api';
+import { productApi, completeImageUrl } from '../services/api';
 import type { Product } from '../types';
 import { Star, ArrowLeft, Sparkles } from 'lucide-react';
-
-// Helper function to complete image URLs
-const completeImageUrl = (url: string | undefined): string => {
-  if (!url) return '';
-  
-  // If it's already a full URL (starts with http), don't change
-  if (url.startsWith('http')) return url;
-  
-  // If it's a relative path starting with /uploads/, complete it
-  if (url.startsWith('/uploads/')) {
-    return `http://127.0.0.1:5000${url}`;
-  }
-  
-  // For blob URLs (preview), return as-is
-  if (url.startsWith('blob:')) return url;
-  
-  // Return other URLs as-is
-  return url;
-};
+import SEO from '../components/SEO';
+import { SEO_CONFIG, SITE_URL, generateBreadcrumbData } from '../utils/seoConfig';
 
 const AllFeaturedProductsPage: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
@@ -76,18 +59,33 @@ const AllFeaturedProductsPage: React.FC = () => {
     );
   }
 
+  const featuredSchemas = [
+    SEO_CONFIG.featuredProducts.structuredData(products),
+    generateBreadcrumbData([
+      { name: 'صفحه اصلی', url: `${SITE_URL}/` },
+      { name: 'محصولات ویژه', url: `${SITE_URL}/featured-products` },
+    ]),
+  ];
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
+      <SEO
+        title={SEO_CONFIG.featuredProducts.title}
+        description={SEO_CONFIG.featuredProducts.description}
+        keywords={SEO_CONFIG.featuredProducts.keywords}
+        canonicalPath="/featured-products"
+        structuredData={featuredSchemas}
+      />
       <div className="container mx-auto px-4 py-16">
         
         <div className="rounded-[32px] bg-white p-8 shadow-xl mt-10">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <h2 className="text-3xl font-bold text-gray-900 mb-2">
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">
               <span className="text-amber-600">محصولات ویژه</span>
-            </h2>
+            </h1>
             <p className="mt-3 max-w-2xl text-gray-600">
-              مجموعهای از بهترین محصولات ویژه و پیشنهادی ما
+              مجموعه‌ای از بهترین محصولات ویژه و پیشنهادی عمده پین‌پارت
               {products.length > 0 && (
                 <span className="text-amber-600 font-medium mr-2">
                   ({products.length} محصول)
@@ -113,37 +111,38 @@ const AllFeaturedProductsPage: React.FC = () => {
         {products.length === 0 ? (
           <div className="mt-10 text-center py-16 bg-gray-50 rounded-2xl">
             <Sparkles className="h-12 w-12 text-amber-500 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-gray-700 mb-2">محصول ویژه‌ای یافت نشد</h3>
-            <p className="text-gray-500 mb-4">هیچ محصول ویژهای تعریف نشده است.</p>
+            <h2 className="text-xl font-bold text-gray-700 mb-2">محصول ویژه‌ای یافت نشد</h2>
+            <p className="text-gray-500 mb-4">برای مشاهده تمام اقلام کاتالوگ عمده وارد صفحه محصولات شوید.</p>
             <Link 
-              to="/admin/products/create" 
-              className="px-4 py-2 bg-gradient-to-r from-green-500 to-green-600 text-white font-medium rounded-lg hover:from-green-600 hover:to-green-700 transition-all"
+              to="/products" 
+              className="px-4 py-2 bg-gradient-to-r from-red-600 to-rose-600 text-white font-medium rounded-lg hover:from-red-500 hover:to-rose-500 transition-all"
             >
-              ایجاد محصول جدید
+              مشاهده همه محصولات
             </Link>
           </div>
         ) : (
           <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {products.map((product) => (
-              <div key={product.id} className="rounded-[28px] border border-gray-200 bg-white p-6 shadow-sm transition-all hover:-translate-y-2 hover:shadow-xl group">
+              <div key={product.id} className="relative rounded-[28px] border border-gray-200 bg-white p-6 shadow-sm transition-all hover:-translate-y-2 hover:shadow-xl group">
                 {/* Featured Badge */}
-                <div className="absolute top-3 right-3">
+                <div className="absolute top-3 right-3 z-10">
                   <span className="px-3 py-1 bg-gradient-to-r from-amber-500 to-amber-600 text-white text-xs font-medium rounded-full shadow-md">
                     <Star className="h-3 w-3 inline-block ml-1 fill-current" />
                     ویژه
                   </span>
                 </div>
                 
-                <div className="relative mb-4 overflow-hidden rounded-2xl bg-gray-100 h-48 flex items-center justify-center">
+                <Link to={`/products/${product.id}`} className="relative mb-4 overflow-hidden rounded-2xl bg-gray-100 h-48 flex items-center justify-center">
                   <img
                     src={completeImageUrl(product.imageUrl) || 'https://cdn-icons-png.flaticon.com/512/2972/2972264.png'}
                     alt={product.name}
+                    loading="lazy"
                     className="h-40 w-40 object-contain group-hover:scale-105 transition-transform duration-300"
                     onError={(e) => {
                       e.currentTarget.src = 'https://cdn-icons-png.flaticon.com/512/2972/2972264.png';
                     }}
                   />
-                </div>
+                </Link>
                 
                 <div className="mb-2">
                   <div className="flex items-center justify-between">
@@ -159,9 +158,11 @@ const AllFeaturedProductsPage: React.FC = () => {
                   </div>
                 </div>
                 
-                <h3 className="text-lg font-bold text-gray-900 mb-2 line-clamp-1">
-                  {product.name}
-                </h3>
+                <Link to={`/products/${product.id}`}>
+                  <h2 className="text-lg font-bold text-gray-900 mb-2 line-clamp-1 group-hover:text-red-600 transition-colors">
+                    {product.name}
+                  </h2>
+                </Link>
                 <p className="text-gray-600 text-sm mb-4 line-clamp-2">
                   {product.description || 'توضیحات محصول'}
                 </p>

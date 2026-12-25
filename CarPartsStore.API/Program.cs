@@ -247,8 +247,52 @@ async Task MainAsync()
     {
         var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-        // NOTE: EnsureCreated is removed because we use EF Core Migrations.
-        // Migrations are applied via: dotnet ef database update
+        // NOTE: EnsureCreated is removed for PostgreSQL because we use EF Core Migrations.
+        // For local SQLite development, ensure the database schema exists before seeding.
+        if (dbContext.Database.IsSqlite())
+        {
+            await dbContext.Database.EnsureCreatedAsync();
+            await dbContext.Database.ExecuteSqlRawAsync(@"
+                CREATE TABLE IF NOT EXISTS ""CallRequests"" (
+                    ""Id"" INTEGER NOT NULL CONSTRAINT ""PK_CallRequests"" PRIMARY KEY AUTOINCREMENT,
+                    ""PhoneNumber"" TEXT NOT NULL,
+                    ""Name"" TEXT NULL,
+                    ""Category"" TEXT NULL,
+                    ""Note"" TEXT NULL,
+                    ""Email"" TEXT NULL,
+                    ""CreatedAt"" TEXT NOT NULL,
+                    ""IsContacted"" INTEGER NOT NULL DEFAULT 0,
+                    ""ContactedAt"" TEXT NULL,
+                    ""ContactMethod"" TEXT NULL,
+                    ""AdminNote"" TEXT NULL
+                );
+            ");
+        }
+        else
+        {
+            try
+            {
+                await dbContext.Database.ExecuteSqlRawAsync(@"
+                    CREATE TABLE IF NOT EXISTS ""CallRequests"" (
+                        ""Id"" SERIAL PRIMARY KEY,
+                        ""PhoneNumber"" VARCHAR(30) NOT NULL,
+                        ""Name"" VARCHAR(150) NULL,
+                        ""Category"" VARCHAR(150) NULL,
+                        ""Note"" VARCHAR(1000) NULL,
+                        ""Email"" VARCHAR(150) NULL,
+                        ""CreatedAt"" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                        ""IsContacted"" BOOLEAN NOT NULL DEFAULT FALSE,
+                        ""ContactedAt"" TIMESTAMPTZ NULL,
+                        ""ContactMethod"" VARCHAR(50) NULL,
+                        ""AdminNote"" VARCHAR(500) NULL
+                    );
+                ");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"CallRequests table check note: {ex.Message}");
+            }
+        }
 
         await DbSeeder.SeedAsync(dbContext);
 

@@ -44,12 +44,16 @@ const StoryCircle: React.FC<StoryCircleProps> = ({ story, onClick, size = 'md' }
           {/* نمایش لوگوی سایت در همه استوری‌ها */}
           <div className="w-full h-full rounded-full flex items-center justify-center">
             <img 
-              src="/PinpartStore.JPEG" 
-              alt="Pinpart Store Logo"
+              src="/logo.webp" 
+              alt={`استوری ${story.title} - پین‌پارت`}
+              loading="lazy"
+              decoding="async"
               className="w-full h-full rounded-full object-cover"
               onError={(e) => {
                 const target = e.target as HTMLImageElement;
-                target.src = 'https://via.placeholder.com/100/3B82F6/FFFFFF?text=PinPart';
+                if (!target.src.endsWith('/logo.png')) {
+                  target.src = '/logo.png';
+                }
               }}
             />
           </div>

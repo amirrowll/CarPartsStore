@@ -2,17 +2,8 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Sparkles, Phone, FileText, ChevronLeft, ShieldCheck, Tag, Car } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
+import { completeImageUrl } from '../services/api';
 import CallRequestModal from './CallRequestModal';
-
-const API_BASE = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://127.0.0.1:5000';
-
-const completeImageUrl = (url: string | undefined): string => {
-  if (!url) return '';
-  if (url.startsWith('http')) return url;
-  if (url.startsWith('/uploads/')) return `${API_BASE}${url}`;
-  if (url.startsWith('blob:')) return url;
-  return url;
-};
 
 const FeaturedProducts: React.FC = () => {
   const { featuredProducts, mostViewedProducts, loading } = useAppContext();
@@ -61,7 +52,7 @@ const FeaturedProducts: React.FC = () => {
               محصولات <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-rose-400 to-amber-400">پیشنهادی و ویژه</span> پین‌پارت
             </h2>
             <p className="text-xs sm:text-sm text-slate-400 mt-2 max-w-2xl leading-relaxed">
-              منتخبی از پرفروش‌ترین خارها، پیچ و مهره‌ها، آرم‌ها و سوکت‌های فابریک با تضمین کف قیمت دست‌اول بازار
+              منتخبی از پرفروش‌ترین خارها، پیچ و مهره‌ها و آرم‌های فابریک با تضمین کف قیمت دست‌اول بازار
             </p>
           </div>
 

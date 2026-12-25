@@ -26,7 +26,9 @@ import {
 } from '@mui/icons-material';
 
 const AdminLayoutNew: React.FC = () => {
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
   const [activeMenu, setActiveMenu] = useState('');
   const location = useLocation();
 
@@ -127,34 +129,35 @@ const AdminLayoutNew: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-gradient-to-br from-gray-50 to-gray-100" dir="rtl">
       {/* Top Navigation Bar */}
       <nav className="fixed top-0 right-0 left-0 h-16 bg-white border-b border-gray-200 z-40 shadow-sm">
-        <div className="h-full px-6 flex items-center justify-between">
-          {/* Left side */}
-          <div className="flex items-center gap-4">
+        <div className="h-full px-3 sm:px-6 flex items-center justify-between gap-2 min-w-0">
+          {/* Right side (RTL start) */}
+          <div className="flex items-center gap-2 sm:gap-4 min-w-0">
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+              className="p-2 rounded-lg hover:bg-gray-100 transition-colors shrink-0"
+              aria-label="باز و بسته کردن منو"
             >
               {sidebarOpen ? <ChevronRight /> : <Menu />}
             </button>
             
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl">
-                <Store className="text-white" />
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <div className="p-1.5 sm:p-2 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl shrink-0">
+                <Store className="text-white !w-5 !h-5 sm:!w-6 sm:!h-6" />
               </div>
-              <div>
-                <h1 className="font-bold text-gray-800">پنل مدیریت Pinpart</h1>
-                <p className="text-xs text-gray-500">مدیریت کامل فروشگاه قطعات خودرو</p>
+              <div className="min-w-0">
+                <h1 className="font-bold text-sm sm:text-base text-gray-800 truncate">پنل مدیریت Pinpart</h1>
+                <p className="text-[11px] text-gray-500 truncate hidden sm:block">مدیریت کامل فروشگاه قطعات خودرو</p>
               </div>
             </div>
           </div>
 
-          {/* Right side */}
-          <div className="flex items-center gap-4">
+          {/* Left side (RTL end) */}
+          <div className="flex items-center gap-1.5 sm:gap-4 shrink-0">
             {/* Quick actions */}
-            <div className="hidden md:flex items-center gap-2">
+            <div className="hidden xl:flex items-center gap-2">
               {quickActions.slice(0, 2).map((action, index) => (
                 <button
                   key={index}
@@ -169,26 +172,26 @@ const AdminLayoutNew: React.FC = () => {
             {/* Icons */}
             <button className="p-2 rounded-full hover:bg-gray-100 transition-colors relative">
               <Notifications />
-              <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
+              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center">
                 3
               </span>
             </button>
 
-            <button className="p-2 rounded-full hover:bg-gray-100 transition-colors">
+            <button className="hidden sm:inline-flex p-2 rounded-full hover:bg-gray-100 transition-colors">
               <Brightness4 />
             </button>
 
-            <button className="p-2 rounded-full hover:bg-gray-100 transition-colors">
+            <button className="hidden sm:inline-flex p-2 rounded-full hover:bg-gray-100 transition-colors">
               <Language />
             </button>
 
             {/* User profile */}
-            <div className="flex items-center gap-3">
-              <div className="text-right">
-                <p className="font-medium text-gray-800">مدیر سیستم</p>
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="text-right hidden md:block">
+                <p className="font-medium text-gray-800 text-sm">مدیر سیستم</p>
                 <p className="text-xs text-gray-500">admin@Pinpart.com</p>
               </div>
-              <div className="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold text-sm shrink-0">
                 M
               </div>
             </div>
@@ -196,13 +199,21 @@ const AdminLayoutNew: React.FC = () => {
         </div>
       </nav>
 
+      {/* Mobile Sidebar Backdrop */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 top-16 bg-black/40 backdrop-blur-[1px] z-20 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Sidebar */}
       <aside className={`
         fixed top-16 bottom-0 right-0 
         bg-white border-l border-gray-200 
-        transition-all duration-300 z-30
-        ${sidebarOpen ? 'w-64' : 'w-20'}
-        shadow-lg
+        transition-all duration-300 z-30 shadow-lg
+        ${sidebarOpen ? 'w-64 translate-x-0' : 'w-64 translate-x-full lg:translate-x-0 lg:w-20'}
       `}>
         <div className="h-full flex flex-col">
           {/* Menu items */}
@@ -214,7 +225,12 @@ const AdminLayoutNew: React.FC = () => {
                   <div key={index}>
                     <Link
                       to={item.path}
-                      onClick={() => setActiveMenu(activeMenu === item.title ? '' : item.title)}
+                      onClick={() => {
+                        setActiveMenu(activeMenu === item.title ? '' : item.title);
+                        if (typeof window !== 'undefined' && window.innerWidth < 1024 && !item.subItems) {
+                          setSidebarOpen(false);
+                        }
+                      }}
                       className={`
                         flex items-center gap-3 px-4 py-3 rounded-xl
                         transition-all duration-200
@@ -300,10 +316,10 @@ const AdminLayoutNew: React.FC = () => {
 
       {/* Main content */}
       <main className={`
-        pt-16 transition-all duration-300
-        ${sidebarOpen ? 'pr-64' : 'pr-20'}
+        pt-16 transition-all duration-300 min-w-0 w-full
+        ${sidebarOpen ? 'pr-0 lg:pr-64' : 'pr-0 lg:pr-20'}
       `}>
-        <div className="p-6">
+        <div className="p-3 sm:p-6 max-w-full overflow-x-clip">
           <Outlet />
         </div>
       </main>

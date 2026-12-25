@@ -1,11 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ShieldCheck, Truck, Headphones, Lock, MapPin, Phone, Mail, Clock, ExternalLink } from 'lucide-react';
+import { ShieldCheck, Truck, Headphones, Lock, MapPin, Phone } from 'lucide-react';
 import { WhatsApp } from '@mui/icons-material';
-
-const brands = [
-  'Bosch', 'Valeo', 'Delphi', 'Denso', 'NGK', 'Mann-Filter',
-  'Mahle', 'Febi Bilstein', 'Sachs', 'ZF', 'Brembo', 'Continental'
-];
 
 const features = [
   {
@@ -66,9 +61,19 @@ const Footer = () => {
               <Link to="/" className="inline-flex items-center gap-3 group">
                 <div className="bg-white p-2 rounded-2xl shadow-md border border-slate-700/60 flex items-center justify-center overflow-hidden">
                   <img
-                    src="/logo.png"
-                    alt="Pinpart Logo"
+                    src="/logo.webp"
+                    alt="لوگوی پین‌پارت - مرکز پخش عمده خارجات خودرو"
+                    width="44"
+                    height="44"
+                    loading="lazy"
+                    decoding="async"
                     className="h-11 w-auto object-contain rounded-xl"
+                    onError={(e) => {
+                      const target = e.currentTarget;
+                      if (!target.src.endsWith('/logo.png')) {
+                        target.src = '/logo.png';
+                      }
+                    }}
                   />
                 </div>
                 <div>
@@ -78,7 +83,7 @@ const Footer = () => {
               </Link>
 
               <p className="text-xs text-slate-400 leading-relaxed text-justify">
-                با بیش از ۱۵ سال تجربه در زمینه تأمین و توزیع لوازم یدکی خودرو، مفتخریم که با ارائه محصولات با کیفیت، همراه مطمئنی برای صاحبان خودروهای چینی، سایپا و ایران خودرو باشیم.
+                پین‌پارت با بیش از ۱۵ سال سابقه در بازار چراغ برق تهران، مرکز تخصصی تولید و پخش منحصراً عمده خارجات خودرو (انواع خار و بست پلیمری و فلزی)، پیچ و مهره استاندارد گرید 8.8 و 10.9 و آرم و علائم فابریک ایران‌خودرو، سایپا و خودروهای چینی است.
               </p>
 
               <div className="pt-2 flex items-start gap-2.5 text-xs text-slate-300">
@@ -87,40 +92,58 @@ const Footer = () => {
               </div>
             </div>
 
-            {/* Products Column */}
+            {/* Products & Core Categories Column */}
             <div className="lg:col-span-2 space-y-3">
-              <h4 className="text-sm font-bold text-white border-r-2 border-red-600 pr-2">محصولات</h4>
+              <h4 className="text-sm font-bold text-white border-r-2 border-red-600 pr-2">دسته‌بندی و برندها</h4>
               <ul className="space-y-2 text-xs">
                 <li>
-                  <Link to="/chinese-parts" className="hover:text-red-400 transition-colors">لوازم یدکی چینی</Link>
+                  <Link to="/category/10/خارجات" className="hover:text-red-400 transition-colors font-semibold text-slate-200">خارجات و خار خودرو</Link>
                 </li>
                 <li>
-                  <Link to="/saipa-parts" className="hover:text-red-400 transition-colors">لوازم یدکی سایپا</Link>
+                  <Link to="/category/11/پیچ-و-مهره" className="hover:text-red-400 transition-colors font-semibold text-slate-200">پیچ و مهره خودرویی</Link>
                 </li>
                 <li>
-                  <Link to="/irankhodro-parts" className="hover:text-red-400 transition-colors">لوازم یدکی ایران خودرو</Link>
+                  <Link to="/category/12/آرم-و-علائم" className="hover:text-red-400 transition-colors font-semibold text-slate-200">آرم و علائم فابریک</Link>
                 </li>
                 <li>
-                  <Link to="/products" className="hover:text-red-400 transition-colors font-bold text-slate-200">همه محصولات</Link>
+                  <Link to="/irankhodro-parts" className="hover:text-red-400 transition-colors">ملزومات ایران‌خودرو</Link>
+                </li>
+                <li>
+                  <Link to="/saipa-parts" className="hover:text-red-400 transition-colors">ملزومات سایپا</Link>
+                </li>
+                <li>
+                  <Link to="/chinese-parts" className="hover:text-red-400 transition-colors">ملزومات خودروهای چینی</Link>
+                </li>
+                <li>
+                  <Link to="/products" className="hover:text-red-400 transition-colors font-bold text-white">همه محصولات</Link>
                 </li>
               </ul>
             </div>
 
-            {/* Quick Access */}
+            {/* Quick Access & SEO Guides */}
             <div className="lg:col-span-2 space-y-3">
-              <h4 className="text-sm font-bold text-white border-r-2 border-red-600 pr-2">دسترسی</h4>
+              <h4 className="text-sm font-bold text-white border-r-2 border-red-600 pr-2">دسترسی و راهنماها</h4>
               <ul className="space-y-2 text-xs">
                 <li>
-                  <Link to="/admin" className="hover:text-red-400 transition-colors">پنل مدیریت</Link>
+                  <Link to="/catalogs" className="hover:text-red-400 transition-colors font-bold text-amber-400">کاتالوگ‌های رسمی (PDF)</Link>
                 </li>
                 <li>
-                  <Link to="/contact-us" className="hover:text-red-400 transition-colors">تماس با ما</Link>
+                  <Link to="/articles" className="hover:text-red-400 transition-colors">دانشنامه و مقالات فنی</Link>
                 </li>
                 <li>
-                  <Link to="/contact-us#about" className="hover:text-red-400 transition-colors">درباره ما</Link>
+                  <Link to="/articles/pich-charkh-sarsilander-jelobandi-guide" className="hover:text-red-400 transition-colors">راهنمای پیچ چرخ و سرسیلندر</Link>
                 </li>
                 <li>
-                  <Link to="/#faq" className="hover:text-red-400 transition-colors">سوالات متداول</Link>
+                  <Link to="/articles/arm-jalopanjereh-sandogh-dena-tara-shahin-guide" className="hover:text-red-400 transition-colors">راهنمای آرم دنا، تارا و شاهین</Link>
+                </li>
+                <li>
+                  <Link to="/advanced-search" className="hover:text-red-400 transition-colors">جستجوی پیشرفته کد فنی</Link>
+                </li>
+                <li>
+                  <Link to="/contact-us" className="hover:text-red-400 transition-colors">تماس با ما و استعلام عمده</Link>
+                </li>
+                <li>
+                  <Link to="/#faq" className="hover:text-red-400 transition-colors">سوالات متداول همکاران</Link>
                 </li>
               </ul>
             </div>
@@ -133,7 +156,10 @@ const Footer = () => {
                   <Link to="/contact-us" className="hover:text-red-400 transition-colors">ارتباط با پشتیبانی</Link>
                 </li>
                 <li>
-                  <span className="text-slate-400">ساعات کاری: شنبه تا چهارشنبه ۹ الی ۱۸</span>
+                  <span className="text-slate-400">شنبه تا چهارشنبه: ۹ الی ۱۸</span>
+                </li>
+                <li>
+                  <span className="text-slate-400">پنج‌شنبه‌ها: ۹ الی ۱۴</span>
                 </li>
                 <li>
                   <a href="tel:09196408805" className="text-red-400 font-bold hover:underline font-mono">

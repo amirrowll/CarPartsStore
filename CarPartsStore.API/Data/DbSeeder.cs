@@ -52,7 +52,19 @@ namespace CarPartsStore.API.Data
             }
 
             // Clean reset to EXACT 3 official categories for Pinpart
-            // 1. Purge unwanted categories (Sockets, old duplicate Emblems)
+            // 1. Purge any products belonging to unwanted categories or sockets
+            var socketOrUnwantedProducts = await context.Products
+                .Where(p => p.CategoryId != 10 && p.CategoryId != 11 && p.CategoryId != 12
+                            || p.Name.Contains("سوکت"))
+                .ToListAsync();
+            if (socketOrUnwantedProducts.Any())
+            {
+                context.Products.RemoveRange(socketOrUnwantedProducts);
+                await context.SaveChangesAsync();
+                Console.WriteLine($"Removed {socketOrUnwantedProducts.Count} unwanted/socket products.");
+            }
+
+            // 2. Purge unwanted categories
             var unwantedCategories = await context.Categories
                 .Where(c => c.Id != 10 && c.Id != 11 && c.Id != 12)
                 .ToListAsync();
@@ -73,7 +85,7 @@ namespace CarPartsStore.API.Data
                     Id = 10,
                     Name = "خارجات",
                     Description = "خار، بست و پین‌های پلیمری و فلزی خودرو",
-                    ImageUrl = "/uploads/products/pinpart-1001.jpg",
+                    ImageUrl = "/uploads/products/pinpart-1001.webp",
                     DisplayOrder = 1,
                     IsActive = true
                 });
@@ -94,7 +106,7 @@ namespace CarPartsStore.API.Data
                     Id = 11,
                     Name = "پیچ و مهره",
                     Description = "پیچ، مهره، خار مهره و واشرجات استاندارد",
-                    ImageUrl = "/uploads/products/pinpart-1211.jpg",
+                    ImageUrl = "/uploads/products/pinpart-1211.webp",
                     DisplayOrder = 2,
                     IsActive = true
                 });
@@ -115,7 +127,7 @@ namespace CarPartsStore.API.Data
                     Id = 12,
                     Name = "آرم و علائم",
                     Description = "آرم، نوشته و علائم فابریک خودرو",
-                    ImageUrl = "/uploads/products/pinpart-1445.jpg",
+                    ImageUrl = "/uploads/products/pinpart-1445.webp",
                     DisplayOrder = 3,
                     IsActive = true
                 });
@@ -178,7 +190,7 @@ namespace CarPartsStore.API.Data
                 ("1020", "خار مادگی کف صندوق پژو ۴۰۵", "پژو 405", "پژو 405، سمند، پارس", "پلی استال با دوام بالا", "خار مادگی کف و دیواره صندوق عقب خانواده پژو ۴۰۵. بوش گیرنده خار نری موکت با انعطاف بالا جهت مونتاژ آسان در صافکاری و تودوزی.", false),
                 ("1021", "خار قلاب نمره پژو ۲۰۶ و پارس", "پژو 206", "پژو 206، پژو پارس، سمند", "پلی آمید سخت مشکی", "خار نگهدارنده قلاب پلاک و چراغ نمره عقب پژو ۲۰۶ و پژو پارس. فیکس کردن محکم قاب پلاک روی سپر یا درب صندوق عقب خودرو.", false),
                 ("1022", "خار توری هواکش پژو ۲۰۶", "پژو 206", "پژو 206، پژو 207", "پلاستیک صنعتی مشکی ضد حرارت", "خار توری محافظ ورودی هوای زیر برف‌پاک‌کن و اتاق پژو ۲۰۶. نگهدارنده محکم توری آبگیر و هواکش اتاق در برابر باد و لرزش.", false),
-                ("1023", "خار رله فن پژو ۴۰۵", "پژو 405", "پژو 405، سمند، پژو پارس", "پلیمر نسوز ضدجرقه", "خار پایه نگهدارنده سوکت و رله‌های سه قلو فن خنک‌کننده رادیاتور پژو ۴۰۵ و سمند در پشت جلوپنجره. تحمل دمای بالای محفظه موتور بدون افت خواص فیزیکی.", false),
+                ("1023", "خار رله فن پژو ۴۰۵", "پژو 405", "پژو 405، سمند، پژو پارس", "پلیمر نسوز ضدجرقه", "خار پایه نگهدارنده رله‌های سه قلو فن خنک‌کننده رادیاتور پژو ۴۰۵ و سمند در پشت جلوپنجره. تحمل دمای بالای محفظه موتور بدون افت خواص فیزیکی.", false),
                 ("1024", "خار حرارت گیر پژو ۴۰۵", "پژو 405", "پژو 405، سمند، پارس", "پلیمر نسوز همراه پیچ رزوه‌دار", "خار و پیچ رزوه‌دار نگهدارنده ورق آلومینیومی حرارت‌گیر بالای اگزوز و منیفولد پژو ۴۰۵. مانع از تماس ورق با بدنه و حذف لرزش و صداهای فلزی زیر اتاق.", false),
                 ("1025", "خار ثابت میل کاپوت پژو ۲۰۶", "پژو 206", "پژو 206، پژو 207، رانا", "پلی استال POM سخت مشکی ضدسایش", "خار گیره ثابت نگهدارنده میله جک دستی کاپوت پژو ۲۰۶ و ۲۰۷ روی سینی جلو. مانع از رها شدن میله در هنگام حرکت خودرو و ایجاد سروصدا.", true),
                 ("1026", "خار گردشی میل کاپوت پژو ۲۰۶", "پژو 206", "پژو 206، پژو 207، رانا", "پلی آمید چرب صنعتی خودرنگ", "خار لولایی گردان انتهای میله کاپوت پژو ۲۰۶ به بدنه. حرکت چرخشی بسیار نرم و بدون لقی با مقاومت در برابر بار وزنی درب موتور.", false),
@@ -218,8 +230,8 @@ namespace CarPartsStore.API.Data
                         Material = "",
                         Warranty = "ضمانت اصالت و کیفیت خط تولید پین‌پارت",
                         Description = "",
-                        ImageUrl = $"/uploads/products/pinpart-{item.Code}.jpg",
-                        AdditionalImages = new[] { $"/uploads/products/pinpart-{item.Code}-catalog.jpg" },
+                        ImageUrl = $"/uploads/products/pinpart-{item.Code}.webp",
+                        AdditionalImages = Array.Empty<string>(),
                         Tags = new[] { "خارجات", "ایران خودرو", item.Model, "پین‌پارت", "عمده" },
                         Hashtags = new[] { $"#خار_{item.Code}", "#ایران_خودرو", "#پین_پارت", "#پخش_عمده" },
                         IsActive = true,

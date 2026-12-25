@@ -5,6 +5,7 @@ import FeaturedProducts from '../components/FeaturedProducts';
 import HowItWorks from '../components/HowItWorks';
 import Testimonials from '../components/Testimonials';
 import StoriesSection from '../components/StoriesSection';
+import HomeArticlesSection from '../components/HomeArticlesSection';
 import SeoKnowledgeSection from '../components/SeoKnowledgeSection';
 import SEO from '../components/SEO';
 import { SEO_CONFIG } from '../utils/seoConfig';
@@ -22,7 +23,7 @@ const FAQS = [
   },
   {
     q: '۳) تعداد اجناس در بسته‌بندی‌ها به چه اندازه می‌باشد؟',
-    a: 'تعداد قطعات در هر بسته و کارتن متناسب با نوع جنس (انواع خار، بست، پیچ و مهره، آرم یا سوکت) استانداردسازی شده و جهت سهولت انبارداری به بهینه‌ترین تعداد رسانده شده است. برچسب مشخصات، بارکد و تیراژ بر روی تمامی بسته‌ها و کارتن‌ها درج شده است.'
+    a: 'تعداد قطعات در هر بسته و کارتن متناسب با نوع جنس (انواع خار، بست، پیچ و مهره و آرم و علائم) استانداردسازی شده و جهت سهولت انبارداری به بهینه‌ترین تعداد رسانده شده است. برچسب مشخصات، بارکد و تیراژ بر روی تمامی بسته‌ها و کارتن‌ها درج شده است.'
   },
   {
     q: '۴) شرایط گرفتن نمایندگی و عاملیت پخش به چه طریقی می‌باشد؟',
@@ -35,6 +36,14 @@ const FAQS = [
   {
     q: '۶) تضمین بهترین کیفیت و اصالت قطعات به چه معناست؟',
     a: 'جلب رضایت مشتری از اصلی‌ترین اهداف شرکت پین‌پارت می‌باشد. تمامی اجناس تولیدی و وارداتی با استانداردهای فابریک خط تولید خودرو مطابقت داده شده و با تضمین کیفیت ابعادی و مهلت تست فنی ارائه می‌شوند. در صورت هرگونه مغایرت فنی، تعویض یا عودت بار برای مشتریان گرامی تضمین شده است.'
+  },
+  {
+    q: '۷) آیا پیچ و مهره‌های خودرویی با گرید استاندارد (8.8 و 10.9) و آرم خودروهای چینی هم موجود است؟',
+    a: 'بله؛ در پین‌پارت علاوه بر بیش از ۷۰۰ کد خارجات (خار تودری، شلگیر، سپر، آمپولی و بست)، کامل‌ترین سبد پیچ و مهره خودرویی گرید 8.8، 10.9 و 12.9 (پیچ سرسیلندر، پیچ چرخ، پیچ طبق، کارتل، خار مهره و واشرجات) و بیش از ۱۷۰ قلم آرم جلوپنجره، صندوق عقب و نوشته‌های فابریک ایران‌خودرو، سایپا و خودروهای چینی (جک، هایما، لاماری، چانگان، ام‌وی‌ام و برلیانس) به صورت عمده تأمین می‌شود.'
+  },
+  {
+    q: '۸) نحوه ارسال سفارش‌های عمده به شهرستان‌ها چگونه است؟',
+    a: 'کلیه سفارش‌های عمده ثبت‌شده پس از کنترل کیفی و بسته‌بندی استاندارد کارتنی، همان روز از دفتر بازار چراغ برق تهران به باربری‌های معتبر پایانه شوش، تیپاکس یا پست تحویل داده شده و تصویر بیجک باربری برای پیگیری به واتساپ یا تلگرام همکار ارسال می‌گردد.'
   }
 ];
 
@@ -66,6 +75,7 @@ const HomePage: React.FC = () => {
         title={seoConfig.title}
         description={seoConfig.description}
         keywords={seoConfig.keywords}
+        canonicalPath="/"
         structuredData={[seoConfig.structuredData(), faqSchema]}
       />
       
@@ -76,13 +86,14 @@ const HomePage: React.FC = () => {
       <CategoriesSectionNew />
       <FeaturedProducts />
       <HowItWorks />
+      <HomeArticlesSection />
       <Testimonials />
       
       {/* Comprehensive SEO Knowledge & Wholesale Guide Section */}
       <SeoKnowledgeSection />
 
       {/* Interactive FAQ Section */}
-      <section className="bg-slate-950 py-16 border-t border-slate-800 text-slate-100" dir="rtl">
+      <section id="faq" className="bg-slate-950 py-16 border-t border-slate-800 text-slate-100" dir="rtl">
         <div className="container mx-auto px-4 max-w-4xl">
           <div className="text-center mb-10">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-950/60 border border-red-800/80 text-red-400 text-xs font-bold mb-3">

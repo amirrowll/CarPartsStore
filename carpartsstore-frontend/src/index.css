@@ -8,11 +8,22 @@
 @layer base {
   html {
     direction: rtl;
+    overflow-x: clip;
+    max-width: 100%;
   }
   
   body {
     @apply bg-gray-50 text-gray-900;
     font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  #root {
+    overflow-x: clip;
+    max-width: 100%;
+    width: 100%;
   }
 
   h1, h2, h3, h4, h5, h6 {

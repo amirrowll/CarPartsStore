@@ -73,10 +73,10 @@ const PinpartSocialToolbarFinal: React.FC = () => {
   return (
     <>
       {/* Floating Pill Button - اشاره صریح به کانال‌ها و ارتباطات */}
-      <div className="fixed left-4 sm:left-6 bottom-5 z-[9999]" dir="ltr">
+      <div className="fixed left-3 sm:left-6 bottom-4 sm:bottom-5 z-[9999] max-w-[calc(100vw-1.5rem)]" dir="ltr">
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="group flex items-center gap-2.5 p-1.5 pr-4 bg-gradient-to-r from-slate-950 via-slate-900 to-red-950 text-white rounded-full shadow-2xl border-2 border-red-500/80 hover:border-red-400 hover:scale-105 active:scale-95 transition-all duration-300 relative overflow-hidden"
+          className="group flex items-center gap-2 sm:gap-2.5 p-1.5 pr-3 sm:pr-4 max-w-full bg-gradient-to-r from-slate-950 via-slate-900 to-red-950 text-white rounded-full shadow-2xl border-2 border-red-500/80 hover:border-red-400 hover:scale-105 active:scale-95 transition-all duration-300 relative overflow-hidden"
           aria-label="کانال‌ها و راه‌های ارتباطی پین‌پارت"
         >
           {/* Ambient Glow */}
@@ -88,12 +88,18 @@ const PinpartSocialToolbarFinal: React.FC = () => {
               <Close className="!w-6 !h-6 text-slate-900" />
             ) : (
               <img 
-                src="/logo.png" 
-                alt="Pinpart Logo" 
+                src="/logo.webp" 
+                alt="لوگوی پین‌پارت" 
+                width="44"
+                height="44"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover rounded-full"
                 onError={(e) => {
                   const target = e.target as HTMLImageElement;
-                  target.src = '/PinpartStore.JPEG';
+                  if (!target.src.endsWith('/logo.png')) {
+                    target.src = '/logo.png';
+                  }
                 }}
               />
             )}
@@ -119,8 +125,8 @@ const PinpartSocialToolbarFinal: React.FC = () => {
 
       {/* Expanded Toolbar Drawer - طراحی تیره لوکس با UX شفاف */}
       {isOpen && (
-        <div className="fixed left-4 sm:left-6 bottom-24 z-[9998] animate-fade-in" dir="rtl">
-          <div className="bg-slate-950 rounded-3xl shadow-2xl border border-slate-800 overflow-hidden w-84 sm:w-96 max-h-[85vh] overflow-y-auto">
+        <div className="fixed inset-x-3 sm:inset-x-auto sm:left-6 bottom-20 sm:bottom-24 z-[9998] animate-fade-in" dir="rtl">
+          <div className="bg-slate-950 rounded-3xl shadow-2xl border border-slate-800 overflow-hidden w-full sm:w-96 max-w-full max-h-[82dvh] overflow-y-auto">
             
             {/* Drawer Header */}
             <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-red-950 p-4 border-b border-slate-800 relative">
@@ -128,12 +134,18 @@ const PinpartSocialToolbarFinal: React.FC = () => {
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-lg border border-slate-700/60 shrink-0 overflow-hidden">
                     <img 
-                      src="/logo.png" 
-                      alt="Pinpart Logo" 
+                      src="/logo.webp" 
+                      alt="لوگوی پین‌پارت" 
+                      width="48"
+                      height="48"
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover rounded-2xl"
                       onError={(e) => {
                         const target = e.target as HTMLImageElement;
-                        target.src = '/PinpartStore.JPEG';
+                        if (!target.src.endsWith('/logo.png')) {
+                          target.src = '/logo.png';
+                        }
                       }}
                     />
                   </div>

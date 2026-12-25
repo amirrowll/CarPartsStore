@@ -1,5 +1,7 @@
+using CarPartsStore.API.Data;
+using CarPartsStore.API.Models;
 using Microsoft.AspNetCore.Mvc;
-using System.Collections.Concurrent;
+using Microsoft.EntityFrameworkCore;
 using System.Net;
 using System.Net.Mail;
 
@@ -15,48 +17,138 @@ namespace CarPartsStore.API.Controllers
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 
+    public class UpdateCallRequestStatusDto
+    {
+        public bool IsContacted { get; set; }
+        public string? ContactMethod { get; set; }
+        public string? AdminNote { get; set; }
+    }
+
     [ApiController]
     [Route("api/[controller]")]
     public class ContactController : ControllerBase
     {
-        private static readonly ConcurrentBag<CallRequestDto> _callRequests = new();
+        private readonly ApplicationDbContext _context;
         private readonly IConfiguration _configuration;
 
-        public ContactController(IConfiguration configuration)
+        public ContactController(ApplicationDbContext context, IConfiguration configuration)
         {
+            _context = context;
             _configuration = configuration;
+        }
+
+        private static string NormalizePhoneNumber(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return string.Empty;
+            var chars = raw.Trim().ToCharArray();
+            for (int i = 0; i < chars.Length; i++)
+            {
+                if (chars[i] >= '\u06F0' && chars[i] <= '\u06F9')
+                    chars[i] = (char)('0' + (chars[i] - '\u06F0'));
+                else if (chars[i] >= '\u0660' && chars[i] <= '\u0669')
+                    chars[i] = (char)('0' + (chars[i] - '\u0660'));
+            }
+            var digits = new string(chars.Where(char.IsDigit).ToArray());
+            if (digits.StartsWith("0098") && digits.Length >= 14) return "0" + digits.Substring(4, 10);
+            if (digits.StartsWith("98") && digits.Length >= 12) return "0" + digits.Substring(2, 10);
+            if (digits.StartsWith("9") && digits.Length == 10) return "0" + digits;
+            return digits;
         }
 
         [HttpPost("call-request")]
         public async Task<IActionResult> CreateCallRequest([FromBody] CallRequestDto request)
         {
-            if (string.IsNullOrWhiteSpace(request.PhoneNumber))
+            var normalizedPhone = NormalizePhoneNumber(request.PhoneNumber);
+            if (string.IsNullOrWhiteSpace(normalizedPhone) || normalizedPhone.Length < 10)
             {
-                return BadRequest(new { message = "شماره تلفن الزامی است." });
+                return BadRequest(new { message = "شماره تلفن معتبر الزامی است." });
             }
 
-            request.CreatedAt = DateTime.UtcNow;
-            _callRequests.Add(request);
+            var entity = new CallRequest
+            {
+                PhoneNumber = normalizedPhone,
+                Name = request.Name?.Trim(),
+                Category = request.Category?.Trim(),
+                Note = request.Note?.Trim(),
+                Email = request.Email?.Trim(),
+                CreatedAt = DateTime.UtcNow,
+                IsContacted = false
+            };
 
-            Console.WriteLine($"[CallRequest Received] From: {request.PhoneNumber}, Name: {request.Name}, Category: {request.Category}, Note: {request.Note}");
+            _context.CallRequests.Add(entity);
+            await _context.SaveChangesAsync();
+
+            Console.WriteLine($"[CallRequest Received] #{entity.Id} From: {entity.PhoneNumber}, Name: {entity.Name}, Category: {entity.Category}, Note: {entity.Note}");
 
             // Send Email Notification in Background Task (non-blocking)
+            var emailPayload = new CallRequestDto
+            {
+                PhoneNumber = entity.PhoneNumber,
+                Name = entity.Name,
+                Category = entity.Category,
+                Note = entity.Note,
+                Email = entity.Email,
+                CreatedAt = entity.CreatedAt
+            };
             _ = Task.Run(async () =>
             {
-                await SendAdminNotificationEmailAsync(request);
+                await SendAdminNotificationEmailAsync(emailPayload);
             });
 
-            return Ok(new 
-            { 
-                success = true, 
-                message = "درخواست استعلام شما با موفقیت ثبت گردید. کارشناسان واحد فروش پین‌پارت به زودی با شما تماس خواهند گرفت." 
+            return Ok(new
+            {
+                success = true,
+                id = entity.Id,
+                message = "درخواست استعلام شما با موفقیت ثبت گردید. کارشناسان واحد فروش پین‌پارت به زودی با شما تماس خواهند گرفت."
             });
         }
 
         [HttpGet("call-requests")]
-        public IActionResult GetCallRequests()
+        public async Task<IActionResult> GetCallRequests()
         {
-            return Ok(_callRequests.OrderByDescending(r => r.CreatedAt).ToList());
+            var list = await _context.CallRequests
+                .OrderByDescending(r => r.CreatedAt)
+                .ToListAsync();
+
+            return Ok(list);
+        }
+
+        [HttpPatch("call-requests/{id:int}/status")]
+        public async Task<IActionResult> UpdateCallRequestStatus(int id, [FromBody] UpdateCallRequestStatusDto dto)
+        {
+            var entity = await _context.CallRequests.FindAsync(id);
+            if (entity == null)
+            {
+                return NotFound(new { message = "درخواست مورد نظر یافت نشد." });
+            }
+
+            entity.IsContacted = dto.IsContacted;
+            entity.ContactedAt = dto.IsContacted ? DateTime.UtcNow : null;
+            entity.ContactMethod = dto.IsContacted
+                ? (string.IsNullOrWhiteSpace(dto.ContactMethod) ? "بررسی دستی" : dto.ContactMethod.Trim())
+                : null;
+
+            if (dto.AdminNote != null)
+            {
+                entity.AdminNote = dto.AdminNote.Trim();
+            }
+
+            await _context.SaveChangesAsync();
+            return Ok(entity);
+        }
+
+        [HttpDelete("call-requests/{id:int}")]
+        public async Task<IActionResult> DeleteCallRequest(int id)
+        {
+            var entity = await _context.CallRequests.FindAsync(id);
+            if (entity == null)
+            {
+                return NotFound(new { message = "درخواست مورد نظر یافت نشد." });
+            }
+
+            _context.CallRequests.Remove(entity);
+            await _context.SaveChangesAsync();
+            return Ok(new { success = true });
         }
 
         private async Task SendAdminNotificationEmailAsync(CallRequestDto request)
@@ -128,7 +220,7 @@ namespace CarPartsStore.API.Controllers
                 }
                 else
                 {
-                    Console.WriteLine($"[Email Notification Logged] Call request from {request.PhoneNumber} ready to send. Target: {adminEmail}. (Configure EmailSettings:SmtpUsername/Password in appsettings.json to dispatch live SMTP).");
+                    Console.WriteLine($"[Email Notification Logged] Call request from {request.PhoneNumber} ready to send. Target: {adminEmail}.");
                 }
             }
             catch (Exception ex)

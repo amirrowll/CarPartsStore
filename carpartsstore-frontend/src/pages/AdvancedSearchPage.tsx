@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import AdvancedSearch from '../components/AdvancedSearch';
 import { productApi, completeImageUrl } from '../services/api';
 import type { Product } from '../types';
+import SEO from '../components/SEO';
+import { SEO_CONFIG, SITE_URL, generateBreadcrumbData } from '../utils/seoConfig';
 import { 
   Search, 
   Filter, 
@@ -23,11 +25,14 @@ import CallRequestModal from '../components/CallRequestModal';
 const AdvancedSearchPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const urlSearchQuery = searchParams.get('search') || '';
+  const urlCarBrand = searchParams.get('carBrand') || '';
 
   const [filters, setFilters] = useState<any>({
-    search: '',
+    search: urlSearchQuery,
     brand: '',
-    carBrand: '',
+    carBrand: urlCarBrand,
     carModel: '',
     partNumber: '',
     compatibleCars: '',
@@ -49,16 +54,25 @@ const AdvancedSearchPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [inquiryProduct, setInquiryProduct] = useState('');
 
-  // Handle initial filters passed from Hero or elsewhere
+  // Handle initial filters passed from Hero/Navbar state or URL query params (?search=...)
   useEffect(() => {
     if (location.state?.initialFilters) {
       setFilters((prev: any) => ({
         ...prev,
-        ...location.state.initialFilters
+        ...location.state.initialFilters,
+        page: 1
+      }));
+      setSearchPerformed(true);
+    } else if (urlSearchQuery || urlCarBrand) {
+      setFilters((prev: any) => ({
+        ...prev,
+        search: urlSearchQuery,
+        carBrand: urlCarBrand,
+        page: 1
       }));
       setSearchPerformed(true);
     }
-  }, [location.state]);
+  }, [location.state, urlSearchQuery, urlCarBrand]);
 
   // Perform search when filters change
   useEffect(() => {
@@ -143,9 +157,29 @@ const AdvancedSearchPage: React.FC = () => {
   };
 
   const totalPages = Math.ceil(totalCount / (filters.pageSize || 24)) || 1;
+  const hasUrlQuery = Boolean(searchParams.toString());
+  const searchSchemas = [
+    SEO_CONFIG.advancedSearch.structuredData(),
+    generateBreadcrumbData([
+      { name: 'صفحه اصلی', url: `${SITE_URL}/` },
+      { name: 'جستجوی پیشرفته قطعات', url: `${SITE_URL}/advanced-search` },
+    ]),
+  ];
 
   return (
     <div className="min-h-screen bg-slate-900 text-slate-100 pb-20" dir="rtl">
+      <SEO
+        title={
+          filters.search
+            ? `نتایج جستجوی «${filters.search}» | پین‌پارت`
+            : SEO_CONFIG.advancedSearch.title
+        }
+        description={SEO_CONFIG.advancedSearch.description}
+        keywords={SEO_CONFIG.advancedSearch.keywords}
+        canonicalPath="/advanced-search"
+        noindex={hasUrlQuery}
+        structuredData={searchSchemas}
+      />
       <div className="container mx-auto px-4 py-6 sm:py-8 lg:py-10">
         
         {/* Header */}
@@ -175,7 +209,7 @@ const AdvancedSearchPage: React.FC = () => {
                 </h1>
                 
                 <p className="text-slate-300 text-xs sm:text-sm max-w-2xl leading-relaxed">
-                  جستجوی هوشمند در میان تمامی اقلام خار، پیچ و مهره، آرم و سوکت بر اساس کد فنی، نام قطعه، برند و خودروهای سازگار
+                  جستجوی هوشمند در میان تمامی اقلام خار، پیچ و مهره و آرم و علائم بر اساس کد فنی، نام قطعه، برند و خودروهای سازگار
                 </p>
               </div>
               

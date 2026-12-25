@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Layers, Wrench, Shield, ArrowLeft, PackageCheck, Truck, FileSpreadsheet } from 'lucide-react';
+import { getCategoryCanonicalPath } from '../utils/seoConfig';
 
 interface OfficialCategory {
   id: number;
@@ -20,7 +21,7 @@ const OFFICIAL_CATEGORIES: OfficialCategory[] = [
     badge: 'تولید و تأمین دست‌اول',
     icon: <Layers className="h-5 w-5 text-red-500" />,
     features: ['خار آمپولی، کاپوت، رودری و رکاب', 'بست‌های شلنگ، لوله سوخت و سیم‌کشی', 'پلیمر مهندسی مقاوم در برابر حرارت و شکستگی'],
-    image: '/uploads/products/pinpart-1001.jpg',
+    image: '/uploads/products/pinpart-1001.webp',
   },
   {
     id: 11,
@@ -29,7 +30,7 @@ const OFFICIAL_CATEGORIES: OfficialCategory[] = [
     badge: 'گرید 8.8 و 10.9 فولادی',
     icon: <Wrench className="h-5 w-5 text-amber-500" />,
     features: ['پیچ سرسیلندر، طبق، چرخ و اکسل', 'مهره کاسه‌نمدی، واشر فنری و خورشیدی', 'پوشش گالوانیزه گرم و داکرومات ضدسایش'],
-    image: '/uploads/products/pinpart-1211.jpg',
+    image: '/uploads/products/pinpart-1211.webp',
   },
   {
     id: 12,
@@ -38,7 +39,7 @@ const OFFICIAL_CATEGORIES: OfficialCategory[] = [
     badge: 'آبکاری کروم متالیک فابریک',
     icon: <Shield className="h-5 w-5 text-blue-500" />,
     features: ['آرم جلوپنجره، صندوق و رینگ چرخ', 'نوشته‌های فابریک برجسته خودروها', 'مقاوم در برابر شستشو، آفتاب و کدرشدگی'],
-    image: '/uploads/products/pinpart-1445.jpg',
+    image: '/uploads/products/pinpart-1445.webp',
   },
 ];
 
@@ -77,8 +78,8 @@ const CategoriesSectionNew: React.FC = () => {
                   className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
                   loading="lazy"
                   onError={(e) => {
-                    // Fallback to placeholder if upload not cached yet
-                    e.currentTarget.src = cat.id === 10 ? '/uploads/categories/kharejat.jpg' : cat.id === 11 ? '/uploads/categories/pich-mohre.jpg' : '/uploads/categories/arm.jpg';
+                    // Fallback to WebP category cover if upload not cached yet
+                    e.currentTarget.src = cat.id === 10 ? '/uploads/categories/kharejat.webp' : cat.id === 11 ? '/uploads/categories/pich-mohre.webp' : '/uploads/categories/arm.webp';
                   }}
                 />
 
@@ -93,7 +94,7 @@ const CategoriesSectionNew: React.FC = () => {
               <div className="p-5 flex-1 flex flex-col justify-between space-y-4 bg-slate-900/90">
                 <div>
                   <Link
-                    to={`/category/${cat.id}/${encodeURIComponent(cat.name)}`}
+                    to={getCategoryCanonicalPath(cat.id, cat.name)}
                     className="group/title block"
                   >
                     <h3 className="text-xl font-black text-white group-hover/title:text-red-400 transition-colors flex items-center justify-between">
@@ -121,19 +122,19 @@ const CategoriesSectionNew: React.FC = () => {
                   <div className="text-[10px] text-slate-400 font-bold mb-2">فیلتر برند خودرو:</div>
                   <div className="grid grid-cols-3 gap-1.5">
                     <Link
-                      to={`/category/${cat.id}/${encodeURIComponent(cat.name)}?brand=saipa`}
+                      to={`${getCategoryCanonicalPath(cat.id, cat.name)}?brand=saipa`}
                       className="py-1.5 px-1 bg-slate-950 hover:bg-red-600/20 text-slate-300 hover:text-white border border-slate-800 hover:border-red-500/50 rounded-lg text-[10px] font-bold text-center transition-all"
                     >
                       سایپا
                     </Link>
                     <Link
-                      to={`/category/${cat.id}/${encodeURIComponent(cat.name)}?brand=irankhodro`}
+                      to={`${getCategoryCanonicalPath(cat.id, cat.name)}?brand=irankhodro`}
                       className="py-1.5 px-1 bg-slate-950 hover:bg-red-600/20 text-slate-300 hover:text-white border border-slate-800 hover:border-red-500/50 rounded-lg text-[10px] font-bold text-center transition-all"
                     >
                       ایران‌خودرو
                     </Link>
                     <Link
-                      to={`/category/${cat.id}/${encodeURIComponent(cat.name)}?brand=chinese`}
+                      to={`${getCategoryCanonicalPath(cat.id, cat.name)}?brand=chinese`}
                       className="py-1.5 px-1 bg-slate-950 hover:bg-red-600/20 text-slate-300 hover:text-white border border-slate-800 hover:border-red-500/50 rounded-lg text-[10px] font-bold text-center transition-all"
                     >
                       چینی
@@ -142,7 +143,7 @@ const CategoriesSectionNew: React.FC = () => {
 
                   {/* Main Category Action */}
                   <Link
-                    to={`/category/${cat.id}/${encodeURIComponent(cat.name)}`}
+                    to={getCategoryCanonicalPath(cat.id, cat.name)}
                     className="mt-3.5 w-full py-2.5 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-red-950/50 flex items-center justify-center gap-1.5"
                   >
                     <span>مشاهده کاتالوگ عمده {cat.name}</span>
